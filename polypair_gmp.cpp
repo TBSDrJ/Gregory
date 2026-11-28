@@ -10,405 +10,410 @@ using namespace std;
 
 PolyPair::PolyPair(const mpz_class& m, const mpz_class& n) {
     if ((m == 0) or (n == 0)) {
-        this -> a = *(new Polynomial());
-        this -> b = *(new Polynomial());
+        this -> a = new Polynomial();
+        this -> b = new Polynomial();
     } else {
-        this -> a = *(new Polynomial(m));
-        this -> b = *(new Polynomial(n));
+        this -> a = new Polynomial(m);
+        this -> b = new Polynomial(n);
     }
 }
 
 PolyPair::PolyPair(const mpz_class& n, const Polynomial& new_b) {
     Polynomial * q = new Polynomial(n);
-    this -> a = *q;
+    this -> a = q;
     if (n != 0) {
-        this -> b = new_b;
-        this -> b.eliminate_zeros();
-        if (this -> b == Polynomial()) {
-            this -> a = *(new Polynomial());
+        this -> b = new Polynomial(*(new_b.coeffs));
+        this -> b -> eliminate_zeros();
+        if (*(this -> b )== Polynomial()) {
+            this -> a = new Polynomial();
         }
     } else {
-        this -> b = *(new Polynomial());
+        this -> b = new Polynomial();
     }
 }
 
 PolyPair::PolyPair(const Polynomial& new_a, const mpz_class& n) {
     Polynomial * q = new Polynomial(n);
-    this -> b = *q;
+    this -> b = q;
     if (n != 0) {
-        this -> a = new_a;
-        this -> a.eliminate_zeros();
-        if (this -> a == Polynomial()) {
-            this -> b = *(new Polynomial());
+        this -> a = new Polynomial(*(new_a.coeffs));
+        this -> a -> eliminate_zeros();
+        if (*(this -> a) == Polynomial()) {
+            this -> b = new Polynomial();
         }
     } else {
-        this -> a = *(new Polynomial());
+        this -> a = new Polynomial();
     }
 }
 
 PolyPair::PolyPair(const Polynomial& new_a, const Polynomial& new_b) {
-    this -> a = new_a;
-    this -> b = new_b;
+    this -> a = new Polynomial(*(new_a.coeffs));
+    this -> b = new Polynomial(*(new_b.coeffs));
     Polynomial zero = Polynomial();
-    if (this -> a == zero) {
-        this -> b = *(new Polynomial());
-    } else if (this -> b == zero) {
-        this -> a = *(new Polynomial());
+    if (*(this -> a) == zero) {
+        this -> b = new Polynomial();
+    } else if (*(this -> b) == zero) {
+        this -> a = new Polynomial();
     } else {
-        this -> a.eliminate_zeros();
-        this -> b.eliminate_zeros();
+        this -> a -> eliminate_zeros();
+        this -> b -> eliminate_zeros();
     }
 }
 
-bool PolyPair::common_factor(const PolyPair& qq) const {
-    if ((this -> a.deg() == 0) and (qq.a.deg() == 0)) {
-        return true;
-    }
-    if ((this -> b.deg() == 0) and (qq.b.deg() == 0)) {
-        return true;
-    }
-    if (this -> a.proportional(qq.a)) {
-        return true;
-    }
-    if (this -> b.proportional(qq.b)) {
-        return true;
-    }
-    return false;
+PolyPair::~PolyPair() {
+    delete this -> a;
+    delete this -> b;
 }
 
-bool PolyPair::common_factor(const Polynomial& q) const {
-    if (this -> b.deg() == 0) {
-        return true;
-    }
-    if (q.deg() == 0) {
-        return this -> common_factor(q.coeffs[0]);
-    }
-    return false;
-}
+// bool PolyPair::common_factor(const PolyPair& qq) const {
+//     if ((this -> a.deg() == 0) and (qq.a.deg() == 0)) {
+//         return true;
+//     }
+//     if ((this -> b.deg() == 0) and (qq.b.deg() == 0)) {
+//         return true;
+//     }
+//     if (this -> a.proportional(qq.a)) {
+//         return true;
+//     }
+//     if (this -> b.proportional(qq.b)) {
+//         return true;
+//     }
+//     return false;
+// }
 
-bool PolyPair::common_factor(const mpz_class& n) const {
-    if ((this -> a.deg() == 0) or (this -> b.deg() == 0)) {
-        return true;
-    }
-    return false;
-}
+// bool PolyPair::common_factor(const Polynomial& q) const {
+//     if (this -> b.deg() == 0) {
+//         return true;
+//     }
+//     if (q.deg() == 0) {
+//         return this -> common_factor(q.coeffs[0]);
+//     }
+//     return false;
+// }
 
-mpz_class PolyPair::eval(mpz_class n) {
-    if (n == 0) {
-        return ((this -> a).eval(n)) * ((this -> b).eval(n));
-    }
-    string s = "Can only evaluate PolyPair at n=0.";
-    throw runtime_error(s);
-}
+// bool PolyPair::common_factor(const mpz_class& n) const {
+//     if ((this -> a.deg() == 0) or (this -> b.deg() == 0)) {
+//         return true;
+//     }
+//     return false;
+// }
 
-bool operator== (const PolyPair& pp, const mpz_class& n) {
-    if (pp.a.deg() > 0 or pp.b.deg() > 0) {
-        return false;
-    }
-    if (pp.a * pp.b == n) {
-        return true;
-    }
-    return false;
-}
+// mpz_class PolyPair::eval(mpz_class n) {
+//     if (n == 0) {
+//         return ((this -> a).eval(n)) * ((this -> b).eval(n));
+//     }
+//     string s = "Can only evaluate PolyPair at n=0.";
+//     throw runtime_error(s);
+// }
 
-bool operator== (const mpz_class& n, const PolyPair& pp) {
-    return pp == n;
-}
+// bool operator== (const PolyPair& pp, const mpz_class& n) {
+//     if (pp.a.deg() > 0 or pp.b.deg() > 0) {
+//         return false;
+//     }
+//     if (pp.a * pp.b == n) {
+//         return true;
+//     }
+//     return false;
+// }
 
-bool operator== (const PolyPair& pp, const Polynomial& p) {
-    if (pp.b.deg() == 0 and pp.a * pp.b == p) {
-        return true;
-    }
-    return false;
-}
+// bool operator== (const mpz_class& n, const PolyPair& pp) {
+//     return pp == n;
+// }
 
-bool operator== (const Polynomial& p, const PolyPair& pp) {
-    return pp == p;
-}
+// bool operator== (const PolyPair& pp, const Polynomial& p) {
+//     if (pp.b.deg() == 0 and pp.a * pp.b == p) {
+//         return true;
+//     }
+//     return false;
+// }
 
-bool operator== (const PolyPair& pp, const PolyPair& qq) {
-    if ((pp.a.deg() != qq.a.deg()) or (pp.b.deg() != qq.b.deg())) {
-        return false;
-    }
-    if ((pp.a == qq.a) and (pp.b == qq.b)) {
-        return true;
-    }
-    // Check all ways that one or more polynomials are zero.
-    const Polynomial zero = Polynomial();
-    if ((pp.a == zero) and ((qq.a != zero) and (qq.b != zero))) {
-        return false;
-    }
-    if ((pp.b == zero) and ((qq.a != zero) and (qq.b != zero))) {
-        return false;
-    }
-    if ((qq.a == zero) and ((pp.a != zero) and (pp.b != zero))) {
-        return false;
-    }
-    if ((qq.b == zero) and ((pp.a != zero) and (pp.b != zero))) {
-        return false;
-    }
-    if (((pp.a == zero) or (pp.b == zero)) and 
-            ((qq.a == zero) or (qq.b == zero))) {
-        return true;
-    }
-    // Now we know all four polynomials are nonzero.
-    // Gotta check for proportional cases, e.g. (2x)(3L) == (6x)(L)
-    // I'm surprised but, e.g. mpq_class(3,3) == 1 comes up false.
-    // Also (factor_a * factor_b).get_num() fails.  Hence the construction
-    //  of the third condition below.
-    mpq_class factor_a = pp.a.proportional(qq.a);
-    mpq_class factor_b = pp.b.proportional(qq.b);
-    mpq_class prod = factor_a * factor_b;
-    if (((pp.a * factor_a.get_num())/factor_a.get_den() == qq.a) and 
-            ((pp.b * factor_b.get_num())/factor_b.get_den() == qq.b) and 
-            (prod.get_num() == prod.get_den())) {
-        return true;
-    }
-    return false;
-}
+// bool operator== (const Polynomial& p, const PolyPair& pp) {
+//     return pp == p;
+// }
 
-bool operator!= (const PolyPair& pp, const mpz_class& n) {
-    return not(pp == n);
-}
+// bool operator== (const PolyPair& pp, const PolyPair& qq) {
+//     if ((pp.a.deg() != qq.a.deg()) or (pp.b.deg() != qq.b.deg())) {
+//         return false;
+//     }
+//     if ((pp.a == qq.a) and (pp.b == qq.b)) {
+//         return true;
+//     }
+//     // Check all ways that one or more polynomials are zero.
+//     const Polynomial zero = Polynomial();
+//     if ((pp.a == zero) and ((qq.a != zero) and (qq.b != zero))) {
+//         return false;
+//     }
+//     if ((pp.b == zero) and ((qq.a != zero) and (qq.b != zero))) {
+//         return false;
+//     }
+//     if ((qq.a == zero) and ((pp.a != zero) and (pp.b != zero))) {
+//         return false;
+//     }
+//     if ((qq.b == zero) and ((pp.a != zero) and (pp.b != zero))) {
+//         return false;
+//     }
+//     if (((pp.a == zero) or (pp.b == zero)) and 
+//             ((qq.a == zero) or (qq.b == zero))) {
+//         return true;
+//     }
+//     // Now we know all four polynomials are nonzero.
+//     // Gotta check for proportional cases, e.g. (2x)(3L) == (6x)(L)
+//     // I'm surprised but, e.g. mpq_class(3,3) == 1 comes up false.
+//     // Also (factor_a * factor_b).get_num() fails.  Hence the construction
+//     //  of the third condition below.
+//     mpq_class factor_a = pp.a.proportional(qq.a);
+//     mpq_class factor_b = pp.b.proportional(qq.b);
+//     mpq_class prod = factor_a * factor_b;
+//     if (((pp.a * factor_a.get_num())/factor_a.get_den() == qq.a) and 
+//             ((pp.b * factor_b.get_num())/factor_b.get_den() == qq.b) and 
+//             (prod.get_num() == prod.get_den())) {
+//         return true;
+//     }
+//     return false;
+// }
 
-bool operator!= (const mpz_class& n, const PolyPair& pp) {
-    return not(n == pp);
-}
+// bool operator!= (const PolyPair& pp, const mpz_class& n) {
+//     return not(pp == n);
+// }
 
-bool operator!= (const PolyPair& pp, const Polynomial& p) {
-    return not(pp == p);
-}
+// bool operator!= (const mpz_class& n, const PolyPair& pp) {
+//     return not(n == pp);
+// }
 
-bool operator!= (const Polynomial& p, const PolyPair& pp) {
-    return not(p == pp);
-}
+// bool operator!= (const PolyPair& pp, const Polynomial& p) {
+//     return not(pp == p);
+// }
 
-bool operator!= (const PolyPair& pp, const PolyPair& qq) {
-    return not(pp == qq);
-}
+// bool operator!= (const Polynomial& p, const PolyPair& pp) {
+//     return not(p == pp);
+// }
 
-PolyPair& operator+ (const PolyPair& pp, const mpz_class& n) {
-    if (not (pp.common_factor(n))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << n << endl;
-        throw runtime_error(t.str());
-    }
-    // So either pp.a.deg() = 0 or pp.b.deg() = 0.
-    PolyPair * qq = new PolyPair();
-    Polynomial one = Polynomial(1);
-    Polynomial zero = Polynomial();
-    if (pp.b.deg() == 0) {
-        qq -> b = one;
-        qq -> a = pp.a * pp.b + n;
-        qq -> a.eliminate_zeros();
-        if (qq -> a == 0) {
-            qq -> b = zero;
-        }
-        return *qq;
-    }
-    qq -> a = one;
-    qq -> b = pp.b * pp.a  + n;
-    qq -> b.eliminate_zeros();
-    if (qq -> b == 0) {
-        qq -> a = zero;
-    }
-    return *qq;
-}
+// bool operator!= (const PolyPair& pp, const PolyPair& qq) {
+//     return not(pp == qq);
+// }
 
-PolyPair& operator+ (const mpz_class& n, const PolyPair& pp) {
-    if (not (pp.common_factor(n))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << n << endl;
-        throw runtime_error(t.str());
-    }
-    return pp + n;
-}
+// PolyPair& operator+ (const PolyPair& pp, const mpz_class& n) {
+//     if (not (pp.common_factor(n))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << n << endl;
+//         throw runtime_error(t.str());
+//     }
+//     // So either pp.a.deg() = 0 or pp.b.deg() = 0.
+//     PolyPair * qq = new PolyPair();
+//     Polynomial one = Polynomial(1);
+//     Polynomial zero = Polynomial();
+//     if (pp.b.deg() == 0) {
+//         qq -> b = one;
+//         qq -> a = pp.a * pp.b + n;
+//         qq -> a.eliminate_zeros();
+//         if (qq -> a == 0) {
+//             qq -> b = zero;
+//         }
+//         return *qq;
+//     }
+//     qq -> a = one;
+//     qq -> b = pp.b * pp.a  + n;
+//     qq -> b.eliminate_zeros();
+//     if (qq -> b == 0) {
+//         qq -> a = zero;
+//     }
+//     return *qq;
+// }
 
-PolyPair& operator+ (const PolyPair& pp, const Polynomial& p) {
-    if (not (pp.common_factor(p))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << p << endl;
-        throw runtime_error(t.str());
-    }
-    // So we know pp.b.deg() = 0
-    PolyPair * qq = new PolyPair();
-    vector<mpz_class> coeffs = {1};
-    Polynomial one = Polynomial(coeffs);
-    Polynomial zero = Polynomial();
-    qq -> b = one;
-    qq -> a = pp.a * pp.b + p;
-    qq -> b.eliminate_zeros();
-    if (qq -> a == 0) {
-        qq -> b = zero;
-    }
-    return *qq;
-}
+// PolyPair& operator+ (const mpz_class& n, const PolyPair& pp) {
+//     if (not (pp.common_factor(n))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << n << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return pp + n;
+// }
 
-PolyPair& operator+ (const Polynomial& p, const PolyPair& pp) {
-    if (not (pp.common_factor(p))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << p << endl;
-        throw runtime_error(t.str());
-    }
-    return pp + p;
-}
+// PolyPair& operator+ (const PolyPair& pp, const Polynomial& p) {
+//     if (not (pp.common_factor(p))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << p << endl;
+//         throw runtime_error(t.str());
+//     }
+//     // So we know pp.b.deg() = 0
+//     PolyPair * qq = new PolyPair();
+//     vector<mpz_class> coeffs = {1};
+//     Polynomial one = Polynomial(coeffs);
+//     Polynomial zero = Polynomial();
+//     qq -> b = one;
+//     qq -> a = pp.a * pp.b + p;
+//     qq -> b.eliminate_zeros();
+//     if (qq -> a == 0) {
+//         qq -> b = zero;
+//     }
+//     return *qq;
+// }
 
-PolyPair& operator+ (const PolyPair& pp, const PolyPair& qq) {
-    if (not (pp.common_factor(qq))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << qq << endl;
-        throw runtime_error(t.str());
-    }
-    PolyPair * result = new PolyPair();
-    if ((pp.a.deg() == 0) and (qq.a.deg() == 0)) {
-        result -> a = Polynomial(1);
-        result -> b = pp.a * pp.b + qq.a * qq.b;
-    } else if ((pp.b.deg() == 0) and (qq.b.deg() == 0)) {
-        result -> b = Polynomial(1);
-        result -> a = pp.a * pp.b + qq.a * qq.b;
-    } else {
-        mpq_class prop = pp.a.proportional(qq.a);
-        if (prop.get_num()) {
-            // pp.a/prop.get_den() should be same as qq.a/prop_get_num()
-            result -> a = pp.a/prop.get_den();
-            result -> b = prop.get_den()*pp.b + prop.get_num()*qq.b;
-        } else {
-            prop = pp.b.proportional(qq.b);
-            // pp.b/prop.get_den() should be same as qq.b/prop_get_num()
-            result -> b = pp.b/prop.get_den();
-            result -> a = prop.get_den()*pp.a + prop.get_num()*qq.a;
-        }
-    }
-    result -> a.eliminate_zeros();
-    result -> b.eliminate_zeros();
-    if (result -> a == 0) {
-        result -> b = *(new Polynomial()); 
-    } else if (result -> b == 0) {
-        result -> a = *(new Polynomial());
-    }
-    return *result;
-}
+// PolyPair& operator+ (const Polynomial& p, const PolyPair& pp) {
+//     if (not (pp.common_factor(p))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << p << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return pp + p;
+// }
 
-PolyPair& operator- (const PolyPair& pp, const mpz_class& n) {
-    if (not (pp.common_factor(n))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << n << endl;
-        throw runtime_error(t.str());
-    }
-    return pp + (-n);
-}
+// PolyPair& operator+ (const PolyPair& pp, const PolyPair& qq) {
+//     if (not (pp.common_factor(qq))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << qq << endl;
+//         throw runtime_error(t.str());
+//     }
+//     PolyPair * result = new PolyPair();
+//     if ((pp.a.deg() == 0) and (qq.a.deg() == 0)) {
+//         result -> a = Polynomial(1);
+//         result -> b = pp.a * pp.b + qq.a * qq.b;
+//     } else if ((pp.b.deg() == 0) and (qq.b.deg() == 0)) {
+//         result -> b = Polynomial(1);
+//         result -> a = pp.a * pp.b + qq.a * qq.b;
+//     } else {
+//         mpq_class prop = pp.a.proportional(qq.a);
+//         if (prop.get_num()) {
+//             // pp.a/prop.get_den() should be same as qq.a/prop_get_num()
+//             result -> a = pp.a/prop.get_den();
+//             result -> b = prop.get_den()*pp.b + prop.get_num()*qq.b;
+//         } else {
+//             prop = pp.b.proportional(qq.b);
+//             // pp.b/prop.get_den() should be same as qq.b/prop_get_num()
+//             result -> b = pp.b/prop.get_den();
+//             result -> a = prop.get_den()*pp.a + prop.get_num()*qq.a;
+//         }
+//     }
+//     result -> a.eliminate_zeros();
+//     result -> b.eliminate_zeros();
+//     if (result -> a == 0) {
+//         result -> b = *(new Polynomial()); 
+//     } else if (result -> b == 0) {
+//         result -> a = *(new Polynomial());
+//     }
+//     return *result;
+// }
 
-PolyPair& operator- (const mpz_class& n, const PolyPair& pp) {
-    if (not (pp.common_factor(n))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << n << endl;
-        throw runtime_error(t.str());
-    }
-    return n + (-1)*pp;
-}
+// PolyPair& operator- (const PolyPair& pp, const mpz_class& n) {
+//     if (not (pp.common_factor(n))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << n << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return pp + (-n);
+// }
 
-PolyPair& operator- (const PolyPair& pp, const Polynomial& p) {
-    if (not (pp.common_factor(p))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << p << endl;
-        throw runtime_error(t.str());
-    }
-    return pp + (-1)*p;
-}
+// PolyPair& operator- (const mpz_class& n, const PolyPair& pp) {
+//     if (not (pp.common_factor(n))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << n << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return n + (-1)*pp;
+// }
 
-PolyPair& operator- (const Polynomial& p, const PolyPair& pp) {
-    if (not (pp.common_factor(p))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << p << endl;
-        throw runtime_error(t.str());
-    }
-    return p + (-1)*pp;
-}
+// PolyPair& operator- (const PolyPair& pp, const Polynomial& p) {
+//     if (not (pp.common_factor(p))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << p << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return pp + (-1)*p;
+// }
 
-PolyPair& operator- (const PolyPair& pp, const PolyPair& qq) {
-    if (not (pp.common_factor(qq))) {
-        stringstream t;
-        t << "Can't add " << pp << " and " << qq << endl;
-        throw runtime_error(t.str());
-    }
-    return pp + (-1)*qq;
-}
+// PolyPair& operator- (const Polynomial& p, const PolyPair& pp) {
+//     if (not (pp.common_factor(p))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << p << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return p + (-1)*pp;
+// }
 
-PolyPair& operator* (const PolyPair& pp, const mpz_class& n) {
-    return *(new PolyPair(pp.a * n, pp.b));
-}
+// PolyPair& operator- (const PolyPair& pp, const PolyPair& qq) {
+//     if (not (pp.common_factor(qq))) {
+//         stringstream t;
+//         t << "Can't add " << pp << " and " << qq << endl;
+//         throw runtime_error(t.str());
+//     }
+//     return pp + (-1)*qq;
+// }
 
-PolyPair& operator* (const mpz_class& n, const PolyPair& pp) {
-    return pp * n;
-}
+// PolyPair& operator* (const PolyPair& pp, const mpz_class& n) {
+//     return *(new PolyPair(pp.a * n, pp.b));
+// }
 
-PolyPair& operator* (const PolyPair& pp, const Polynomial& p) {
-    return *(new PolyPair(pp.a*p, pp.b));
-}
+// PolyPair& operator* (const mpz_class& n, const PolyPair& pp) {
+//     return pp * n;
+// }
 
-PolyPair& operator* (const Polynomial& p, const PolyPair& pp) {
-    return *(new PolyPair(pp.a*p, pp.b));
-}
+// PolyPair& operator* (const PolyPair& pp, const Polynomial& p) {
+//     return *(new PolyPair(pp.a*p, pp.b));
+// }
 
-PolyPair& operator* (const PolyPair& pp, const PolyPair& qq) {
-    return *(new PolyPair(pp.a*qq.a, pp.b*qq.b));
-}
+// PolyPair& operator* (const Polynomial& p, const PolyPair& pp) {
+//     return *(new PolyPair(pp.a*p, pp.b));
+// }
 
-PolyPair& operator/ (const PolyPair& pp, const mpz_class& n) {
-    // The challenge here is that we might need to break n into two factors
-    //  i,j so that pp.a/i and pp.b/j, e.g. (3x)(2L)/6
-    mpz_class k = pp.a.gcd(), m = pp.b.gcd(), i, j;
-    PolyPair * qq = new PolyPair();
-    if ((k*m) % n != 0) {return (*qq);}
-    mpz_gcd(i.get_mpz_t(), k.get_mpz_t(), n.get_mpz_t());
-    vector<mpz_class> a = pp.a.coeffs, b = pp.b.coeffs;
-    Polynomial qq_a = Polynomial(a), qq_b = Polynomial(b);
-    j = n/i;
-    qq -> a = qq_a / i;
-    qq -> b = qq_b / j;
-    return *qq; 
-}
+// PolyPair& operator* (const PolyPair& pp, const PolyPair& qq) {
+//     return *(new PolyPair(pp.a*qq.a, pp.b*qq.b));
+// }
 
-mpz_class& operator/ (const mpz_class& n, const PolyPair& pp) {
-    mpz_class * m = new mpz_class(0);
-    if ((pp.a.deg() > 0) or (pp.b.deg() > 0)) {
-        return *m;
-    }
-    *m =  n / (pp.a.coeffs[0] * pp.b.coeffs[0]);
-    return *m;
-}
+// PolyPair& operator/ (const PolyPair& pp, const mpz_class& n) {
+//     // The challenge here is that we might need to break n into two factors
+//     //  i,j so that pp.a/i and pp.b/j, e.g. (3x)(2L)/6
+//     mpz_class k = pp.a.gcd(), m = pp.b.gcd(), i, j;
+//     PolyPair * qq = new PolyPair();
+//     if ((k*m) % n != 0) {return (*qq);}
+//     mpz_gcd(i.get_mpz_t(), k.get_mpz_t(), n.get_mpz_t());
+//     vector<mpz_class> a = pp.a.coeffs, b = pp.b.coeffs;
+//     Polynomial qq_a = Polynomial(a), qq_b = Polynomial(b);
+//     j = n/i;
+//     qq -> a = qq_a / i;
+//     qq -> b = qq_b / j;
+//     return *qq; 
+// }
 
-PolyPair& operator/ (const PolyPair& pp, const Polynomial& p) {
-    if (p.deg() > 0) {
-        PolyPair * qq = new PolyPair();
-        return *qq;
-    }
-    return pp / p.coeffs[0];
-}
+// mpz_class& operator/ (const mpz_class& n, const PolyPair& pp) {
+//     mpz_class * m = new mpz_class(0);
+//     if ((pp.a.deg() > 0) or (pp.b.deg() > 0)) {
+//         return *m;
+//     }
+//     *m =  n / (pp.a.coeffs[0] * pp.b.coeffs[0]);
+//     return *m;
+// }
 
-Polynomial& operator/ (const Polynomial& p, const PolyPair& pp) {
-    if ((pp.a.deg() > 0) or (pp.b.deg() > 0)) {
-        Polynomial * q = new Polynomial();
-        return *q;
-    }
-    return p / (pp.a.coeffs[0] * pp.b.coeffs[0]);
-}
+// PolyPair& operator/ (const PolyPair& pp, const Polynomial& p) {
+//     if (p.deg() > 0) {
+//         PolyPair * qq = new PolyPair();
+//         return *qq;
+//     }
+//     return pp / p.coeffs[0];
+// }
 
-PolyPair& operator/ (const PolyPair& pp, const PolyPair& qq) {
-    if ((qq.a.deg() > 0) or (qq.b.deg() > 0)) {
-        PolyPair * rr = new PolyPair();
-        return *rr;
-    }
-    return pp / (qq.a.coeffs[0] * qq.b.coeffs[0]);
-}
+// Polynomial& operator/ (const Polynomial& p, const PolyPair& pp) {
+//     if ((pp.a.deg() > 0) or (pp.b.deg() > 0)) {
+//         Polynomial * q = new Polynomial();
+//         return *q;
+//     }
+//     return p / (pp.a.coeffs[0] * pp.b.coeffs[0]);
+// }
+
+// PolyPair& operator/ (const PolyPair& pp, const PolyPair& qq) {
+//     if ((qq.a.deg() > 0) or (qq.b.deg() > 0)) {
+//         PolyPair * rr = new PolyPair();
+//         return *rr;
+//     }
+//     return pp / (qq.a.coeffs[0] * qq.b.coeffs[0]);
+// }
 
 ostream& operator<< (ostream& os, const PolyPair& pp) {
     string s;
     stringstream t;
-    t << pp.b;
+    t << *(pp.b);
     s = t.str();
     replace(s.begin(), s.end(), 'x', 'L');
-    os << "(" << pp.a << ")(" << s << ")";
+    os << "(" << *(pp.a) << ")(" << s << ")";
     return os;
 }
 
@@ -416,18 +421,14 @@ int main() {
     cout << "Testing constructor and << overload" << endl;
     Polynomial p_0 = Polynomial();
     Polynomial p_1 = Polynomial(1);
-    vector<mpz_class> p_2_coeffs = {1, 1};
-    Polynomial p_2 = Polynomial(p_2_coeffs);
-    vector<mpz_class> p_3_coeffs = {-1, -1};
-    Polynomial p_3 = Polynomial(p_3_coeffs);
-    vector<mpz_class> p_4_coeffs = {-6, 5, -4, 3, -2, 1};
-    Polynomial p_4 = Polynomial(p_4_coeffs);
-    vector<mpz_class> p_5_coeffs = {0, 0, 0, 0, 0, 1};
-    Polynomial p_5 = Polynomial(p_5_coeffs);
+    Polynomial p_2 = Polynomial({1, 1});
+    Polynomial p_3 = Polynomial({-1, -1});
+    Polynomial p_4 = Polynomial({-6, 5, -4, 3, -2, 1});
+    Polynomial p_5 = Polynomial({0, 0, 0, 0, 0, 1});
 
     PolyPair pp_00 = PolyPair();
     cout << "pp_00 = " << pp_00 << endl;
-    PolyPair pp_04 = PolyPair(p_0, p_4);
+    PolyPair pp_04 = PolyPair(0, p_4);
     cout << "pp_04 = " << pp_04 << endl;
     PolyPair pp_40 = PolyPair(p_4, p_0);
     cout << "pp_40 = " << pp_40 << endl;
@@ -451,7 +452,7 @@ int main() {
     cout << "pp_24 = " << pp_24 << endl;
     PolyPair pp_25 = PolyPair(p_2, p_5);
     cout << "pp_25 = " << pp_25 << endl;
-    PolyPair pp_31 = PolyPair(p_3, p_1);
+    PolyPair pp_31 = PolyPair(p_3, 1);
     cout << "pp_31 = " << pp_31 << endl;
     PolyPair pp_32 = PolyPair(p_3, p_2);
     cout << "pp_32 = " << pp_32 << endl;
@@ -480,34 +481,33 @@ int main() {
     PolyPair pp_55 = PolyPair(p_5, p_5);
     cout << "pp_55 = " << pp_55 << endl;
 
-    cout << endl << "Testing ==" << endl;
-    cout << "Should all be true: " << endl;
-    cout << pp_00 << " == " << pp_00 << ": " << (pp_00 == pp_00) << endl;
-    cout << pp_00 << " == " << pp_04 << ": " << (pp_00 == pp_04) << endl;
-    cout << pp_40 << " == " << pp_00 << ": " << (pp_40 == pp_00) << endl;
-    cout << pp_11 << " == " << p_1 << ": " << (pp_11 == p_1) << endl;
-    cout << p_1 << " == " << pp_11 << ": " << (p_1 == pp_11) << endl;
-    cout << pp_11 << " == " << 1 << ": " << (pp_11 == 1) << endl;
-    cout << 1 << " == " << pp_11 << ": " << (1 == pp_11) << endl;
-    cout << pp_51 << " == " << p_5 << ": " << (pp_51 == p_5) << endl;
-    cout << p_5 << " == " << pp_51 << ": " << (p_5 == pp_51) << endl;
-    cout << pp_23 << " == " << pp_32 << ": " << (pp_23 == pp_32) << endl;
-    cout << "(" << 3*p_2 << ")(" << p_2 << ")" << " == " << "(" << p_3 << ")("
-            << 3*p_3 << "): " << (PolyPair(3*p_2, p_2) == PolyPair(p_3, 3*p_3)) 
-            << endl;
-    cout << "(-3p_2(x))(-2p_5(L)) == (6p_2(x))(p_5(L)): " << 
-            (PolyPair(-3*p_2, -2*p_5) == PolyPair(6*p_2, p_5)) << endl;
-    cout << PolyPair(-3, -2) << " == " << PolyPair(6, 1) << ": " <<
-            (PolyPair(-3, -2) == PolyPair(6, 1)) << endl;
-    cout << "Should all be False: " << endl;
-    cout << pp_12 << " == " << pp_23 << ": " << (pp_12 == pp_23) << endl;
-    cout << pp_12 << " == " << p_2 << ": " << (pp_12 == p_2) << endl;
-    cout << p_2 << " == " << pp_12 << ": " << (p_2 == pp_12) << endl;
-    cout << 1 << " == " << pp_12 << ": " << (1 == pp_12) << endl;
-    cout << pp_12 << " == " << 1 << ": " << (pp_12 == 1) << endl;
-    cout << pp_22 << " == " << pp_23 << ": " << (pp_22 == pp_23) << endl;
-    cout << pp_12 << " == " << pp_21 << ": " << (pp_12 == pp_21) << endl;
-
+    // cout << endl << "Testing ==" << endl;
+    // cout << "Should all be true: " << endl;
+    // cout << pp_00 << " == " << pp_00 << ": " << (pp_00 == pp_00) << endl;
+    // cout << pp_00 << " == " << pp_04 << ": " << (pp_00 == pp_04) << endl;
+    // cout << pp_40 << " == " << pp_00 << ": " << (pp_40 == pp_00) << endl;
+    // cout << pp_11 << " == " << p_1 << ": " << (pp_11 == p_1) << endl;
+    // cout << p_1 << " == " << pp_11 << ": " << (p_1 == pp_11) << endl;
+    // cout << pp_11 << " == " << 1 << ": " << (pp_11 == 1) << endl;
+    // cout << 1 << " == " << pp_11 << ": " << (1 == pp_11) << endl;
+    // cout << pp_51 << " == " << p_5 << ": " << (pp_51 == p_5) << endl;
+    // cout << p_5 << " == " << pp_51 << ": " << (p_5 == pp_51) << endl;
+    // cout << pp_23 << " == " << pp_32 << ": " << (pp_23 == pp_32) << endl;
+    // cout << "(" << 3*p_2 << ")(" << p_2 << ")" << " == " << "(" << p_3 << ")("
+    //         << 3*p_3 << "): " << (PolyPair(3*p_2, p_2) == PolyPair(p_3, 3*p_3)) 
+    //         << endl;
+    // cout << "(-3p_2(x))(-2p_5(L)) == (6p_2(x))(p_5(L)): " << 
+    //         (PolyPair(-3*p_2, -2*p_5) == PolyPair(6*p_2, p_5)) << endl;
+    // cout << PolyPair(-3, -2) << " == " << PolyPair(6, 1) << ": " <<
+    //         (PolyPair(-3, -2) == PolyPair(6, 1)) << endl;
+    // cout << "Should all be False: " << endl;
+    // cout << pp_12 << " == " << pp_23 << ": " << (pp_12 == pp_23) << endl;
+    // cout << pp_12 << " == " << p_2 << ": " << (pp_12 == p_2) << endl;
+    // cout << p_2 << " == " << pp_12 << ": " << (p_2 == pp_12) << endl;
+    // cout << 1 << " == " << pp_12 << ": " << (1 == pp_12) << endl;
+    // cout << pp_12 << " == " << 1 << ": " << (pp_12 == 1) << endl;
+    // cout << pp_22 << " == " << pp_23 << ": " << (pp_22 == pp_23) << endl;
+    // cout << pp_12 << " == " << pp_21 << ": " << (pp_12 == pp_21) << endl;
 
     // cout << endl << "Testing !=" << endl;
     // cout << "Should all be false: " << endl;
@@ -747,28 +747,28 @@ int main() {
     // cout << PolyPair(p_4, 3*p_3) << " - " << PolyPair(p_5, 5*p_2) << ": " << 
     //         PolyPair(p_4, 3*p_3) - PolyPair(p_5, 5*p_2) << endl;
 
-    cout << endl << "Testing *" << endl;
-    cout << "5 * " << pp_24 << ": " << 5 * pp_24 << endl;
-    cout << pp_24 << " * 5: " << pp_24 * 5 << endl;
-    cout << "5L * " << pp_24 << ": " << 5L * pp_24 << endl;
-    cout << pp_24 << " * 5L: " << pp_24 * 5L << endl;
-    cout << "mpz_class(5) * " << pp_24 << ": " << mpz_class(5) * pp_24 << endl;
-    cout << pp_24 << " * mpz_class(5): " << pp_24 * mpz_class(5) << endl;
-    cout << pp_24 << " * " << p_5 << ": " << pp_24 * p_5 << endl;
-    cout << p_5 << " * " << pp_24 << ": " << p_5 * pp_24 << endl;
-    cout << pp_53 << " * " << pp_24 << ": " << pp_53 * pp_24 << endl;
+    // cout << endl << "Testing *" << endl;
+    // cout << "5 * " << pp_24 << ": " << 5 * pp_24 << endl;
+    // cout << pp_24 << " * 5: " << pp_24 * 5 << endl;
+    // cout << "5L * " << pp_24 << ": " << 5L * pp_24 << endl;
+    // cout << pp_24 << " * 5L: " << pp_24 * 5L << endl;
+    // cout << "mpz_class(5) * " << pp_24 << ": " << mpz_class(5) * pp_24 << endl;
+    // cout << pp_24 << " * mpz_class(5): " << pp_24 * mpz_class(5) << endl;
+    // cout << pp_24 << " * " << p_5 << ": " << pp_24 * p_5 << endl;
+    // cout << p_5 << " * " << pp_24 << ": " << p_5 * pp_24 << endl;
+    // cout << pp_53 << " * " << pp_24 << ": " << pp_53 * pp_24 << endl;
 
-    cout << endl << "Testing /" << endl;
-    cout << "(6 * " << pp_24 << ")/3: " << (6 * pp_24)/3 << endl;
-    cout << PolyPair(3*p_2, 2*p_5) << "/6: " << PolyPair(3*p_2, 2*p_5)/6 
-            << endl;
-    cout << "30/PolyPair(3,2): " <<30/PolyPair(3,2) << endl;
-    cout << PolyPair(3*p_2, 10*p_5) << "/Polynomial(6): " 
-            << PolyPair(3*p_2, 10*p_5)/Polynomial(6) << endl;
-    cout << "(" << 30*p_3 << ")/PolyPair(-2,3): " << 30*p_3/PolyPair(-2,3) 
-            << endl;
-    cout << PolyPair(3*p_2, 10*p_5) << "/PolyPair(-2,3): " 
-            << PolyPair(3*p_2, 10*p_5)/PolyPair(-2,3) << endl;
+    // cout << endl << "Testing /" << endl;
+    // cout << "(6 * " << pp_24 << ")/3: " << (6 * pp_24)/3 << endl;
+    // cout << PolyPair(3*p_2, 2*p_5) << "/6: " << PolyPair(3*p_2, 2*p_5)/6 
+    //         << endl;
+    // cout << "30/PolyPair(3,2): " <<30/PolyPair(3,2) << endl;
+    // cout << PolyPair(3*p_2, 10*p_5) << "/Polynomial(6): " 
+    //         << PolyPair(3*p_2, 10*p_5)/Polynomial(6) << endl;
+    // cout << "(" << 30*p_3 << ")/PolyPair(-2,3): " << 30*p_3/PolyPair(-2,3) 
+    //         << endl;
+    // cout << PolyPair(3*p_2, 10*p_5) << "/PolyPair(-2,3): " 
+    //         << PolyPair(3*p_2, 10*p_5)/PolyPair(-2,3) << endl;
 
     // cout << endl << "Testing to make sure changes don't cross objects" << endl;
     // PolyPair tt = pp_21 + 5;
@@ -796,5 +796,49 @@ int main() {
     // cout << pp_25 << ".eval(0): " << pp_25.eval(0) << endl;
     // cout << pp_45 << ".eval(0): " << pp_45.eval(0) << endl;
     // cout << pp_54 << ".eval(0): " << pp_54.eval(0) << endl;
+
+    cout << endl << "Testing destructor:" << endl;
+    PolyPair * pp;
+    Polynomial * p;
+    Polynomial * q;
+    // Test with all the different constructors
+    // for (int i=0; i<2e+7; i++) {
+    //     pp = new PolyPair();
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     pp = new PolyPair(5);
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     p = new Polynomial({0, 1});
+    //     pp = new PolyPair(*p);
+    //     delete p;
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     pp = new PolyPair(5, 3);
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     p = new Polynomial({0, 1});
+    //     pp = new PolyPair(5, *p);
+    //     delete p;
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     p = new Polynomial({0, 1});
+    //     pp = new PolyPair(*p, 5);
+    //     delete p;
+    //     delete pp;
+    // }
+    // for (int i=0; i<2e+7; i++) {
+    //     p = new Polynomial({0, 1});
+    //     q = new Polynomial({0, -1});
+    //     pp = new PolyPair(*p, *q);
+    //     delete p;
+    //     delete q;
+    //     delete pp;
+    // }
 
 }

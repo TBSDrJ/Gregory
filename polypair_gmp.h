@@ -11,7 +11,8 @@ NB: This represents a product/pair of the form a(x)b(L) where L=ln(1+x).
 
 class PolyPair {
     public:
-        Polynomial a, b;
+        Polynomial * a;
+        Polynomial * b;
         PolyPair(): PolyPair(0, 0){}
         PolyPair(const mpz_class& n): PolyPair(n, 1){}
         PolyPair(const Polynomial& new_a): PolyPair(new_a, 1){}
@@ -19,6 +20,7 @@ class PolyPair {
         PolyPair(const mpz_class& n, const Polynomial& new_b);
         PolyPair(const Polynomial& new_a, const mpz_class& n);
         PolyPair(const Polynomial& new_a, const Polynomial& new_b);
+        ~PolyPair();
         // This is a test to see if addition/subtracton is possible.
         bool common_factor(const mpz_class& n) const;
         bool common_factor(const Polynomial& q) const;
