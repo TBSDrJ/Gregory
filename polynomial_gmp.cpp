@@ -27,7 +27,7 @@ Polynomial::~Polynomial() {
 }
 
 int Polynomial::deg() const {
-    int deg = this -> coeffs -> size() - 1;
+    int deg = (this -> coeffs -> size()) - 1;
     while (deg > 0 and (*this -> coeffs)[deg] == 0) {
         deg--;
     }
@@ -84,25 +84,29 @@ mpq_class& Polynomial::proportional(const Polynomial& q) const {
     mpq_class* prop = new mpq_class(0);
     int this_deg = this -> deg();
     int q_deg = q.deg();
-    mpz_class m,n; // = gcd of the collection of coeffs of this, q resp.
+    // values of m, n = gcd of the collection of coeffs of this, q resp.
+    mpz_class * m; mpz_class * n; 
     if (this_deg != q_deg) {
         return *prop;
     }
-    m = this -> gcd();
-    n = q.gcd();
-    if (m == 0 or n == 0) {
+    m = &(this -> gcd());
+    n = &(q.gcd());
+    if (*m == 0 or *n == 0) {
+        delete m; delete n;
         return *prop; // Still = 0 from initialization
     }
     if (((*this -> coeffs)[this_deg] < 0 and (*q.coeffs)[q_deg] > 0) or 
             ((*this -> coeffs)[this_deg] > 0 and (*q.coeffs)[q_deg] < 0)) {
-        n *= -1;
+        *n *= -1;
     }
     for (int i=0; i< this_deg; i++) {
-        if (((*this -> coeffs)[i] / m) != ((*q.coeffs)[i] / n)) {
+        if (((*this -> coeffs)[i] / *m) != ((*q.coeffs)[i] / *n)) {
+        delete m; delete n;
             return *prop;
         }
     }
-    *prop = mpq_class(n, m);
+    *prop = mpq_class(*n, *m);
+    delete m; delete n;
     return *prop;
 }
 
@@ -444,12 +448,57 @@ int main() {
     // cout << "1/Polynomial(0): " << 1/Polynomial(0) << endl;
     // cout << "Polynomial(1)/0: " << Polynomial(1)/0 << endl;
 
-    // Testing destructor
-    Polynomial * q_ptr = new Polynomial({5,4,3,2,1});
-    // This loop tookabout 20 seconds to run on the desktop system
-    for (int i=0; i<100000000; i++) {
-        delete q_ptr;
-        q_ptr = new Polynomial({5,4,3,2,1});
-    }
-
+    cout << endl <<  "Testing destructor" << endl;
+    // These loops took 20-25 seconds to run on the desktop and did not 
+    //  show any increse in memory usage.  That time is without -Ofast and
+    //  -ffast-math.  Those cut the time by ~3x.
+    // Polynomial * q_ptr = new Polynomial({5,4,3,2,1});
+    // for (int i=0; i<1e+8; i++) {
+    //     delete q_ptr;
+    //     q_ptr = new Polynomial({5,4,3,2,1});
+    // }
+    Polynomial * p_ptr;
+    // for (int i=0; i<4e+7; i++) {
+    //     p_ptr = &(q + q);
+    //     delete p_ptr;
+    // }
+    // for (int i=0; i<4e+7; i++) {
+    //     p_ptr = &(q - r);
+    //     delete p_ptr;
+    // }
+    // for (int i=0; i<1.5e+7; i++) {
+    //     p_ptr = &(q * r);
+    //     delete p_ptr;
+    // }
+    // Polynomial num = Polynomial({111, 123, 57, 78, 234, 252});
+    // for (int i=0; i<2e+7; i++) {
+    //     p_ptr = &(num / 3);
+    //     delete p_ptr;
+    // }
+    // for (int i=0; i<5e+7; i++) {
+    //     p_ptr = new Polynomial({5, 4, 3, 2, 1});
+    //     p_ptr -> eval(0);
+    //     delete p_ptr;
+    // }
+    // Same double dealloc problem with *p_ptr = q.der();
+    // for (int i=0; i<4e+7; i++) {
+    //     p_ptr = &(q.der());
+    //     delete p_ptr;
+    // }
+    // mpz_class * g = new mpz_class();
+    // p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
+    // for (int i=0; i<1.5e+8; i++) {
+    //     g = &(p_ptr -> gcd());
+    //     delete g;
+    // }
+    // Polynomial * q_ptr;
+    // mpq_class * prop;
+    // for (int i=0; i<1.5e+7; i++) {
+    //     p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
+    //     q_ptr = new Polynomial({37, 41, 19, 26, 78, 84});
+    //     prop = &(p_ptr -> proportional(*q_ptr));
+    //     delete p_ptr;
+    //     delete q_ptr;
+    //     delete prop;
+    // }
 }
