@@ -3,15 +3,18 @@
 
 #include<iostream>
 #include<vector>
+#include<initializer_list>
 #include<gmp.h>
 #include<gmpxx.h>
 
 class Polynomial {
     public:
-        std::vector<mpz_class> coeffs;
+        std::vector<mpz_class>* coeffs;
         Polynomial(): Polynomial(0){}
         Polynomial(mpz_class n);
+        Polynomial(std::initializer_list<mpz_class> new_coeffs);
         Polynomial(std::vector<mpz_class> new_coeffs);
+        ~Polynomial();
         int deg() const;
         void eliminate_zeros();
         mpz_class eval(mpz_class x);

@@ -9,26 +9,36 @@ using namespace std;
 
 Polynomial::Polynomial(mpz_class n) {
     vector<mpz_class> * coeffs = new vector<mpz_class>({n});
-    this -> coeffs = *coeffs;
+    this -> coeffs = coeffs;
+}
+
+Polynomial::Polynomial(initializer_list<mpz_class> new_coeffs) {
+    vector<mpz_class> * _coeffs = new vector<mpz_class>(new_coeffs);
+    this -> coeffs = _coeffs;
 }
 
 Polynomial::Polynomial(vector<mpz_class> new_coeffs) {
-    this -> coeffs = new_coeffs;
+    vector<mpz_class> * _coeffs = new vector<mpz_class>(new_coeffs);
+    this -> coeffs = _coeffs;
+}
+
+Polynomial::~Polynomial() {
+    delete this -> coeffs;
 }
 
 int Polynomial::deg() const {
-    int deg = this -> coeffs.size() - 1;
-    while (deg > 0 and this -> coeffs[deg] == 0) {
+    int deg = this -> coeffs -> size() - 1;
+    while (deg > 0 and (*this -> coeffs)[deg] == 0) {
         deg--;
     }
     return deg;
 }
 
 void Polynomial::eliminate_zeros() {
-    int sz = this -> coeffs.size();
+    int sz = this -> coeffs -> size();
     while (sz > 1) {
-        if (this -> coeffs[sz-1] == 0) {
-            this -> coeffs.pop_back();
+        if ((*this -> coeffs)[sz-1] == 0) {
+            this -> coeffs -> pop_back();
             sz--;
         } else {
             break;
@@ -39,7 +49,7 @@ void Polynomial::eliminate_zeros() {
 mpz_class Polynomial::eval(mpz_class x) {
     mpz_class y(0);
     for (int i=this -> deg(); i>=0; i--) {
-        y = y*x + this -> coeffs[i];
+        y = y*x + (*this -> coeffs)[i];
     }
     return y;
 }
@@ -48,7 +58,7 @@ Polynomial& Polynomial::der() {
     int deg = this -> deg();
     vector<mpz_class> q_coeffs(deg > 0 ? deg : 1);
     for (int i=0; i<deg; i++) {
-        q_coeffs[i] = this -> coeffs[i+1] * (i+1);
+        q_coeffs[i] = (*this -> coeffs)[i+1] * (i+1);
     }
     if (not deg) {
         q_coeffs[0] = 0;
@@ -60,10 +70,10 @@ Polynomial& Polynomial::der() {
 mpz_class& Polynomial::gcd() const {
     int this_deg = this -> deg();
     mpz_class* m = new mpz_class();
-    mpz_class rolling_gcd = this -> coeffs[this_deg];
+    mpz_class rolling_gcd = (*this -> coeffs)[this_deg];
     if (this_deg > 0) {this_deg--;}
     while (this_deg >= 0) {
-        mpz_gcd(m -> get_mpz_t(), this -> coeffs[this_deg].get_mpz_t(), 
+        mpz_gcd(m -> get_mpz_t(), (*this -> coeffs)[this_deg].get_mpz_t(), 
             rolling_gcd.get_mpz_t());
         this_deg--;
     }
@@ -83,12 +93,12 @@ mpq_class& Polynomial::proportional(const Polynomial& q) const {
     if (m == 0 or n == 0) {
         return *prop; // Still = 0 from initialization
     }
-    if ((this -> coeffs[this_deg] < 0 and q.coeffs[q_deg] > 0) or 
-            (this -> coeffs[this_deg] > 0 and q.coeffs[q_deg] < 0)) {
+    if (((*this -> coeffs)[this_deg] < 0 and (*q.coeffs)[q_deg] > 0) or 
+            ((*this -> coeffs)[this_deg] > 0 and (*q.coeffs)[q_deg] < 0)) {
         n *= -1;
     }
     for (int i=0; i< this_deg; i++) {
-        if ((this -> coeffs[i] / m) != (q.coeffs[i] / n)) {
+        if (((*this -> coeffs)[i] / m) != ((*q.coeffs)[i] / n)) {
             return *prop;
         }
     }
@@ -99,16 +109,16 @@ mpq_class& Polynomial::proportional(const Polynomial& q) const {
 ostream& operator<< (ostream& os, const Polynomial& p) {
     bool first = true;
     for (int i=p.deg(); i>=0; i--) {
-        if (p.coeffs[i] != 0) {
+        if ((*p.coeffs)[i] != 0) {
             if (not first) {
                 os << " + ";
             } else {
                 first = false;
             }
-            if (p.coeffs[i] == -1 and i > 0) {
+            if ((*p.coeffs)[i] == -1 and i > 0) {
                 os << "-";
-            } else if (p.coeffs[i] != 1 or i == 0) {
-                os << p.coeffs[i];
+            } else if ((*p.coeffs)[i] != 1 or i == 0) {
+                os << (*p.coeffs)[i];
             }  
             if (i > 0) {
                 os << "x";
@@ -118,7 +128,7 @@ ostream& operator<< (ostream& os, const Polynomial& p) {
             }
         }
     }
-    if (p.deg() == 0 and p.coeffs[0] == 0) {
+    if (p.deg() == 0 and (*p.coeffs)[0] == 0) {
         os << "0";
     }
     return os;
@@ -126,7 +136,7 @@ ostream& operator<< (ostream& os, const Polynomial& p) {
 
 bool operator== (const Polynomial& p, const mpz_class& n) {
     Polynomial q = Polynomial(n);
-    return p.coeffs == q.coeffs;
+    return *(p.coeffs) == *(q.coeffs);
 }
 
 bool operator== (const mpz_class& n, const Polynomial& p) {
@@ -134,17 +144,17 @@ bool operator== (const mpz_class& n, const Polynomial& p) {
 }
 
 bool operator== (const Polynomial& p, const Polynomial& q) {
-    return p.coeffs == q.coeffs;
+    return *(p.coeffs) == *(q.coeffs);
 }
 
 bool operator!= (const Polynomial& p, const mpz_class& n) {
     Polynomial q = Polynomial(n);
-    return p.coeffs == q.coeffs;
+    return *(p.coeffs) == *(q.coeffs);
 }
 
 bool operator!= (const mpz_class& n, const Polynomial& p) {
     Polynomial q = Polynomial(n);
-    return p.coeffs == q.coeffs;
+    return *(p.coeffs) == *(q.coeffs);
 }
 
 bool operator!= (const Polynomial& p, const Polynomial& q) {
@@ -155,9 +165,9 @@ Polynomial& operator+ (const Polynomial& p, const mpz_class& n) {
     vector<mpz_class> r_coeffs(p.deg() + 1);
     Polynomial * r = new Polynomial(r_coeffs);
     for (int i=1; i<p.deg() + 1; i++) {
-        r -> coeffs[i] = p.coeffs[i];
+        (*r -> coeffs)[i] = (*p.coeffs)[i];
     }
-    r -> coeffs[0] = p.coeffs[0] + n;
+    (*r -> coeffs)[0] = (*p.coeffs)[0] + n;
     return *r;
 }
 
@@ -171,11 +181,11 @@ Polynomial& operator+ (const Polynomial& p, const Polynomial& q) {
     Polynomial * r = new Polynomial(r_coeffs);
     for (int i=0; i<r_deg + 1; i++) {
         if (i > p_deg) {
-            r -> coeffs[i] = q.coeffs[i];
+            (*r -> coeffs)[i] = (*q.coeffs)[i];
         } else if (i > q_deg) {
-            r -> coeffs[i] = p.coeffs[i];
+            (*r -> coeffs)[i] = (*p.coeffs)[i];
         } else {
-            r -> coeffs[i] = p.coeffs[i] + q.coeffs[i];
+            (*r -> coeffs)[i] = (*p.coeffs)[i] + (*q.coeffs)[i];
         }
     }
     r -> eliminate_zeros();
@@ -196,11 +206,11 @@ Polynomial& operator- (const Polynomial& p, const Polynomial& q) {
     Polynomial * r = new Polynomial(r_coeffs);
     for (int i=0; i<r_deg + 1; i++) {
         if (i > p_deg) {
-            r -> coeffs[i] = -q.coeffs[i];
+            (*r -> coeffs)[i] = -(*q.coeffs)[i];
         } else if (i > q_deg) {
-            r -> coeffs[i] = p.coeffs[i];
+            (*r -> coeffs)[i] = (*p.coeffs)[i];
         } else {
-            r -> coeffs[i] = p.coeffs[i] - q.coeffs[i];
+            (*r -> coeffs)[i] = (*p.coeffs)[i] - (*q.coeffs)[i];
         }
     }
     r -> eliminate_zeros();
@@ -210,7 +220,7 @@ Polynomial& operator- (const Polynomial& p, const Polynomial& q) {
 Polynomial& operator* (const Polynomial& p, const mpz_class& n) {
     vector<mpz_class> r_coeffs(p.deg() + 1);
     for (int i=0; i<p.deg() + 1; i++) {
-        r_coeffs[i] = n * p.coeffs[i];
+        r_coeffs[i] = n * (*p.coeffs)[i];
     }
     Polynomial * r = new Polynomial(r_coeffs);
     return *r;
@@ -225,11 +235,11 @@ Polynomial& operator* (const Polynomial& p, const Polynomial& q) {
     vector<mpz_class> r_coeffs(r_deg + 1);
     Polynomial * r = new Polynomial(r_coeffs);
     for (int i=0; i<r_deg + 1; i++) {
-        r -> coeffs[i] == 0;
+        (*r -> coeffs)[i] == 0;
     }
     for (int i=0; i<p_deg + 1; i++) {
         for (int j=0; j<q_deg + 1; j++) {
-            r -> coeffs[i+j] += p.coeffs[i] * q.coeffs[j];
+            (*r -> coeffs)[i+j] += (*p.coeffs)[i] * (*q.coeffs)[j];
         }
     }
     r -> eliminate_zeros();
@@ -240,8 +250,8 @@ Polynomial& operator/ (const Polynomial& p, const mpz_class n) {
     vector<mpz_class> r_coeffs(p.deg() + 1);
     Polynomial * r = new Polynomial(r_coeffs);
     for (int i=0; i<p.deg() + 1; i++) {
-        if (p.coeffs[i] % n == 0) {
-            r -> coeffs[i] = p.coeffs[i] / n;
+        if ((*p.coeffs)[i] % n == 0) {
+            (*r -> coeffs)[i] = (*p.coeffs)[i] / n;
         } else {
             delete r;
             r = new Polynomial();
@@ -256,15 +266,15 @@ Polynomial& operator/ (const Polynomial& p, const Polynomial& q) {
         Polynomial * r = new Polynomial();
         return *r;
     }
-    return p / q.coeffs[0];
+    return p / (*q.coeffs)[0];
 }
 
 Polynomial& operator/ (const mpz_class& n, const Polynomial& p) {
     Polynomial * r = new Polynomial();
-    if ((p.deg() > 0) or (n % p.coeffs[0] != 0)) {
+    if ((p.deg() > 0) or (n % (*p.coeffs)[0] != 0)) {
         return *r;
     }
-    r -> coeffs[0] = n / p.coeffs[0];
+    (*r -> coeffs)[0] = n / (*p.coeffs)[0];
     return *r;
 }
 
@@ -272,11 +282,9 @@ int main() {
     cout << "Testing constructor and << overload" << endl;
     Polynomial p;
     cout << "p = " << p << endl;
-    vector<mpz_class> q_coeffs = {5, 4, 3, 2, 1};
-    Polynomial q(q_coeffs);
+    Polynomial q({5, 4, 3, 2, 1});
     cout << "q = " << q << endl;
-    vector<mpz_class> r_coeffs = {1, 0, 1, 0, 0, 0};
-    Polynomial r(r_coeffs);
+    Polynomial r({1, 0, 1, 0, 0, 0});
     cout << "r = " << r << endl;
     
     cout << endl << "Testing .deg()" << endl;
@@ -319,12 +327,12 @@ int main() {
 
     cout << endl << "Testing .eliminate_zeros()" << endl;
     Polynomial s = q-q, t = r-r;
-    cout << "(q-q).coeffs.size() before: " << s.coeffs.size() << endl;
+    cout << "(q-q).coeffs -> size() before: " << s.coeffs -> size() << endl;
     s.eliminate_zeros();
-    cout << "(q-q).coeffs.size() after: " << s.coeffs.size() << endl;
-    cout << "(r-r).coeffs.size() before: " << t.coeffs.size() << endl;
+    cout << "(q-q).coeffs -> size() after: " << s.coeffs -> size() << endl;
+    cout << "(r-r).coeffs -> size() before: " << t.coeffs -> size() << endl;
     t.eliminate_zeros();
-    cout << "(r-r).coeffs.size() after: " << t.coeffs.size() << endl;
+    cout << "(r-r).coeffs -> size() after: " << t.coeffs -> size() << endl;
     cout << "Now that eliminate_zeros is built into - operation, this does "
         << "not show anything." << endl;
 
@@ -351,27 +359,25 @@ int main() {
 
     cout << endl << "Testing .proportional()" << endl;
     cout << "p.proportional(q) = " << p.proportional(q) << endl;
-    s = Polynomial(3);
-    t = Polynomial(5);
-    cout << "(3q).proportional(5q) = " << (s*r).proportional(t*r) << endl;
-    s.coeffs[0] = 6; //s.coeffs.push_back(9);
-    t.coeffs[0] = 8; //t.coeffs.push_back(12);
+    cout << "(3q).proportional(5q) = " << (3*r).proportional(5*r) << endl;
+    (*s.coeffs)[0] = 6; //s.coeffs.push_back(9);
+    (*t.coeffs)[0] = 8; //t.coeffs.push_back(12);
     cout << "(" << s << ").proportional(" << t << ") = " << s.proportional(t) 
             << endl;
     cout << "(" << s*r << ").proportional(" << t*r << "): " << 
             (s*r).proportional(t*r) << endl;
-    s.coeffs[0] = 1;
-    s.coeffs.push_back(1);
-    t.coeffs[0] = -1;
-    t.coeffs.push_back(-1);
+    (*s.coeffs)[0] = 1;
+    s.coeffs -> push_back(1);
+    (*t.coeffs)[0] = -1;
+    t.coeffs -> push_back(-1);
     cout << "s: " << s << " t: " << t << " s.proportional(t): " 
         << s.proportional(t) << endl;
 
-    s.coeffs.pop_back();
-    s.coeffs[0] = -3;
-    t.coeffs.pop_back();    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << endl;
+    s.coeffs -> pop_back();
+    (*s.coeffs)[0] = -3;
+    t.coeffs -> pop_back();    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << endl;
 
-    t.coeffs[0] = 5;
+    (*t.coeffs)[0] = 5;
     cout << endl << "Testing ==" << endl;
     cout << "p == p: " << (p == p) << endl;
     cout << "p == q: " << (p == q) << endl;
@@ -392,10 +398,10 @@ int main() {
     cout << "p != 0: " << (p != 0) << endl;
     cout << "q != 0: " << (q != 0) << endl;   
 
-    s.coeffs[0] = 1;
-    s.coeffs.push_back(1);
-    t.coeffs[0] = -1;
-    t.coeffs.push_back(-1);
+    (*s.coeffs)[0] = 1;
+    s.coeffs -> push_back(1);
+    (*t.coeffs)[0] = -1;
+    t.coeffs -> push_back(-1);
     cout << endl << "Testing + with mpz_class" << endl;
     cout << "p: " << p << " p+5: " << p+5 << endl;
     cout << "q: " << q << " q+5: " << q+5 << endl;
@@ -419,7 +425,7 @@ int main() {
     cout << "t: " << t << " t*5: " << t*5 << endl;
 
     cout << endl << "Testing / with integers and Polynomials" << endl;
-    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << " | " << 
+    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << " | " <<  
             (p*4)/Polynomial(2) << endl;
     cout << "q: " << q << " (q*4)/2: " << (q*4)/2 << " | " << 
             (q*4)/Polynomial(2) << endl;
@@ -435,6 +441,15 @@ int main() {
     cout << "Polynomial(101)/3: " << Polynomial(101)/3 << endl;
     cout << "101/Polynomial(3): " << 101/Polynomial(3) << endl;
     // This should crash because division by zero
-    cout << "1/Polynomial(0): " << 1/Polynomial(0) << endl;
-    cout << "Polynomial(1)/0: " << Polynomial(1)/0 << endl;
+    // cout << "1/Polynomial(0): " << 1/Polynomial(0) << endl;
+    // cout << "Polynomial(1)/0: " << Polynomial(1)/0 << endl;
+
+    // Testing destructor
+    Polynomial * q_ptr = new Polynomial({5,4,3,2,1});
+    // This loop tookabout 20 seconds to run on the desktop system
+    for (int i=0; i<100000000; i++) {
+        delete q_ptr;
+        q_ptr = new Polynomial({5,4,3,2,1});
+    }
+
 }
