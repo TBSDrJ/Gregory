@@ -158,12 +158,12 @@ bool operator== (const Polynomial& p, const Polynomial& q) {
 
 bool operator!= (const Polynomial& p, const mpz_class& n) {
     Polynomial q = Polynomial(n);
-    return *(p.coeffs) == *(q.coeffs);
+    return *(p.coeffs) != *(q.coeffs);
 }
 
 bool operator!= (const mpz_class& n, const Polynomial& p) {
     Polynomial q = Polynomial(n);
-    return *(p.coeffs) == *(q.coeffs);
+    return *(p.coeffs) != *(q.coeffs);
 }
 
 bool operator!= (const Polynomial& p, const Polynomial& q) {
