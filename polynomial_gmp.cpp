@@ -206,7 +206,8 @@ Polynomial& operator- (const Polynomial& p, const mpz_class& n) {
 }
 
 Polynomial& operator- (const mpz_class& n, const Polynomial& p) {
-    return p + (-n);
+    Polynomial q = Polynomial(n);
+    return q - p;
 }
 
 Polynomial& operator- (const Polynomial& p, const Polynomial& q) {
