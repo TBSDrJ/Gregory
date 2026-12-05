@@ -69,12 +69,17 @@ Polynomial& Polynomial::der() {
 
 mpz_class& Polynomial::gcd() const {
     int this_deg = this -> deg();
-    mpz_class* m = new mpz_class();
-    mpz_class rolling_gcd = (*this -> coeffs)[this_deg];
+    mpz_class rolling_gcd = abs((*this -> coeffs)[this_deg]);
+    mpz_class* m = new mpz_class(rolling_gcd);
+    mpz_class abs_coeff;
     if (this_deg > 0) {this_deg--;}
     while (this_deg >= 0) {
-        mpz_gcd(m -> get_mpz_t(), (*this -> coeffs)[this_deg].get_mpz_t(), 
+        if ((*this -> coeffs)[this_deg] != 0) {
+            abs_coeff = abs((*this -> coeffs)[this_deg]);
+            mpz_gcd(m -> get_mpz_t(), abs_coeff.get_mpz_t(), 
             rolling_gcd.get_mpz_t());
+            rolling_gcd = *m;
+        }
         this_deg--;
     }
     return *m;
