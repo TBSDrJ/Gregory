@@ -77,7 +77,7 @@ mpz_class& Polynomial::gcd() const {
         if ((*this -> coeffs)[this_deg] != 0) {
             abs_coeff = abs((*this -> coeffs)[this_deg]);
             mpz_gcd(m -> get_mpz_t(), abs_coeff.get_mpz_t(), 
-            rolling_gcd.get_mpz_t());
+                rolling_gcd.get_mpz_t());
             rolling_gcd = *m;
         }
         this_deg--;
@@ -289,222 +289,347 @@ Polynomial& operator/ (const mpz_class& n, const Polynomial& p) {
 }
 
 int main() {
-    cout << "Testing constructor and << overload" << endl;
-    Polynomial p;
-    cout << "p = " << p << endl;
-    Polynomial q({5, 4, 3, 2, 1});
-    cout << "q = " << q << endl;
-    Polynomial r({1, 0, 1, 0, 0, 0});
-    cout << "r = " << r << endl;
+    int testing_total = 0;
+
+    cout << "Testing constructor and << overload:" << endl;
+    Polynomial p_0 = Polynomial();
+    Polynomial p_1 = Polynomial(1);
+    Polynomial p_2 = Polynomial({1, 1});
+    Polynomial p_3 = Polynomial({-1, -1});
+    Polynomial p_4 = Polynomial({-6, 5, -4, 3, -2, 1});
+    vector<mpz_class> p_5_coeffs = {0, 0, 0, 0, 0, 1};
+    Polynomial p_5 = Polynomial(p_5_coeffs);
+
+    cout << "p_0 = " << p_0 << endl;
+    cout << "p_1 = " << p_1 << endl;
+    cout << "p_2 = " << p_2 << endl;
+    cout << "p_3 = " << p_3 << endl;
+    cout << "p_4 = " << p_4 << endl;
+    cout << "p_5 = " << p_5 << endl;
     
-    cout << endl << "Testing .deg()" << endl;
-    cout << "p.deg()= " << p.deg() << endl;
-    cout << "q.deg()= " << q.deg() << endl;
-    cout << "r.deg()= " << r.deg() << endl;
+    cout << endl << "Testing .deg():" << endl;
+    cout << "p_0.deg()= " << p_0.deg() << endl;
+    testing_total += not (p_0.deg() == 0);
+    cout << "p_1.deg()= " << p_1.deg() << endl;
+    testing_total += not (p_1.deg() == 0);
+    cout << "p_2.deg()= " << p_2.deg() << endl;
+    testing_total += not (p_2.deg() == 1);
+    cout << "p_3.deg()= " << p_3.deg() << endl;
+    testing_total += not (p_3.deg() == 1);
+    cout << "p_4.deg()= " << p_4.deg() << endl;
+    testing_total += not (p_4.deg() == 5);
+    cout << "p_5.deg()= " << p_5.deg() << endl;
+    testing_total += not (p_5.deg() == 5);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing +" << endl;
-    cout << "p+p = " << p+p << endl;
-    cout << "p+q = " << p+q << endl;
-    cout << "p+r = " << p+r << endl;
-    cout << "q+p = " << q+p << endl;
-    cout << "q+q = " << q+q << endl;
-    cout << "q+r = " << q+r << endl;
-    cout << "r+p = " << r+p << endl;
-    cout << "r+q = " << r+q << endl;
-    cout << "r+r = " << r+r << endl;
+    cout << endl << "Testing .eliminate_zeros():" << endl;
+    Polynomial p = Polynomial({1, 0, 1, 0, 0, 0, 0, 0});
+    p.eliminate_zeros();
+    cout << "p: " << p << ", p.deg(): " << p.deg() << ", coeffs -> size(): " 
+        << p.coeffs -> size() << endl;
+    testing_total += not (p.deg() == 2);
+    testing_total += not (p.coeffs -> size() == 3);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing -" << endl;
-    cout << "p-p = " << p-p << endl;
-    cout << "p-q = " << p-q << endl;
-    cout << "p-r = " << p-r << endl;
-    cout << "q-p = " << q-p << endl;
-    cout << "q-q = " << q-q << endl;
-    cout << "q-r = " << q-r << endl;
-    cout << "r-p = " << r-p << endl;
-    cout << "r-q = " << r-q << endl;
-    cout << "r-r = " << r-r << endl;
+    cout << endl << "Testing .eval():" << endl;
+    cout << "p_0(0) = " << p_0.eval(0) << endl;
+    testing_total += not (p_0.eval(0) == 0);
+    cout << "p_0(1) = " << p_0.eval(1) << endl;
+    testing_total += not (p_0.eval(1) == 0);
+    cout << "p_0(-1) = " << p_0.eval(-1) << endl;
+    testing_total += not (p_0.eval(-1) == 0);
+    cout << "p_4(0) = " << p_4.eval(0) << endl;
+    testing_total += not (p_4.eval(0) == -6);
+    cout << "p_4(1) = " << p_4.eval(1) << endl;
+    testing_total += not (p_4.eval(1) == -3);
+    cout << "p_4(-1) = " << p_4.eval(-1) << endl;
+    testing_total += not (p_4.eval(-1) == -21);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing *" << endl;
-    cout << "p*p = " << p*p << endl;
-    cout << "p*q = " << p*q << endl;
-    cout << "p*r = " << p*r << endl;
-    cout << "q*p = " << q*p << endl;
-    cout << "q*q = " << q*q << endl;
-    cout << "q*r = " << q*r << endl;
-    cout << "r*p = " << r*p << endl;
-    cout << "r*q = " << r*q << endl;
-    cout << "r*r = " << r*r << endl;
+    // Some tests require == operator for Polynomial
+    cout << endl << "Testing .der():" << endl;
+    cout << "p_0'(x) = " << p_0.der() << endl;
+    testing_total += not (p_0.der() == 0);
+    cout << "p_1'(x) = " << p_1.der() << endl;
+    testing_total += not (p_1.der() == 0);
+    cout << "p_2'(x) = " << p_2.der() << endl;
+    testing_total += not (p_2.der() == 1);
+    cout << "p_3'(x) = " << p_3.der() << endl;
+    testing_total += not (p_3.der() == -1);
+    cout << "p_4'(x) = " << p_4.der() << endl;
+    testing_total += not (p_4.der() == Polynomial({5, -8, 9, -8, 5}));
+    cout << "p_5'(x) = " << p_5.der() << endl;
+    testing_total += not (p_5.der() == Polynomial({0, 0, 0, 0, 5}));
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing .eliminate_zeros()" << endl;
-    Polynomial s = q-q, t = r-r;
-    cout << "(q-q).coeffs -> size() before: " << s.coeffs -> size() << endl;
-    s.eliminate_zeros();
-    cout << "(q-q).coeffs -> size() after: " << s.coeffs -> size() << endl;
-    cout << "(r-r).coeffs -> size() before: " << t.coeffs -> size() << endl;
-    t.eliminate_zeros();
-    cout << "(r-r).coeffs -> size() after: " << t.coeffs -> size() << endl;
-    cout << "Now that eliminate_zeros is built into - operation, this does "
-        << "not show anything." << endl;
+    cout << endl << "Testing gcd():" << endl;
+    cout << "p_0.gcd(): " << p_0.gcd() << endl;
+    testing_total += not (p_0.gcd() == 0);
+    cout << "p_1.gcd(): " << p_1.gcd() << endl;
+    testing_total += not (p_1.gcd() == 1);
+    cout << "p_2.gcd(): " << p_2.gcd() << endl;
+    testing_total += not (p_2.gcd() == 1);
+    cout << "p_3.gcd(): " << p_3.gcd() << endl;
+    testing_total += not (p_3.gcd() == 1);
+    cout << "p_4.gcd(): " << p_4.gcd() << endl;
+    testing_total += not (p_4.gcd() == 1);
+    cout << "p_5.gcd(): " << p_5.gcd() << endl;
+    testing_total += not (p_5.gcd() == 1);
+    p.coeffs -> clear();
+    p.coeffs -> push_back(126);
+    p.coeffs -> push_back(-234);
+    p.coeffs -> push_back(0);
+    p.coeffs -> push_back(81);
+    cout << "p: " << p << ", p.gcd(): " << p.gcd() << endl;
+    testing_total += not (p.gcd() == 9);
+    Polynomial q({-84, 156, 0, -54});
+    cout << "q: " << q << ", q.gcd(): " << q.gcd() << endl;
+    testing_total += not (q.gcd() == 6);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing .eval()" << endl;
-    cout << "p(0) = " << p.eval(0) << endl; // 0
-    cout << "p(1) = " << p.eval(1) << endl; // 0
-    cout << "p(-1) = " << p.eval(-1) << endl; // 0
-    cout << "q(0) = " << q.eval(0) << endl; // 5
-    cout << "q(1) = " << q.eval(1) << endl; // 15
-    cout << "q(-1) = " << q.eval(-1) << endl; // 3
-    cout << "r(0) = " << r.eval(0) << endl; // 1
-    cout << "r(1) = " << r.eval(1) << endl; // 2
-    cout << "r(-1) = " << r.eval(-1) << endl; // 2
-
-    cout << endl << "Testing .der()" << endl;
-    cout << "p'(x) = " << p.der() << endl; // 0
-    cout << "q'(x) = " << q.der() << endl; // 4x^3 + 6x^2 + 6x + 4
-    cout << "r'(x) = " << r.der() << endl; // 2x
-    cout << "(q*q)'(x) = " << (q*q).der() << endl; 
-        // 8x^7 + 28x^6 + 60x^5 + 100x^4 + 140x^3 + 132x^2 + 92x + 40
-    cout << "(r*r)'(x) = " << (r*r).der() << endl; // 4x^3 + 4x
-    cout << "(q*r)'(x) = " << (q*r).der() << endl; 
-        // 6x^5 + 10x^4 + 16x^3 + 18x^2 + 16x + 4
-
-    cout << endl << "Testing .proportional()" << endl;
+    cout << endl << "Testing .proportional():" << endl;
+    cout << "p_0.proportional(p_1) = " << p_0.proportional(p_1) << endl;
+    testing_total += not (p_0.proportional(p_1) == 0);
+    cout << "p_0.proportional(p_2) = " << p_0.proportional(p_2) << endl;
+    testing_total += not (p_0.proportional(p_1) == 0);
+    cout << "p_1.proportional(p_2) = " << p_1.proportional(p_2) << endl;
+    testing_total += not (p_1.proportional(p_2) == 0);
+    cout << "p_2.proportional(p_3) = " << p_2.proportional(p_3) << endl;
+    testing_total += not (p_2.proportional(p_3) == -1);
+    cout << "p: " << p << ", q: " << q << endl;
     cout << "p.proportional(q) = " << p.proportional(q) << endl;
-    cout << "(3q).proportional(5q) = " << (3*r).proportional(5*r) << endl;
-    (*s.coeffs)[0] = 6; //s.coeffs.push_back(9);
-    (*t.coeffs)[0] = 8; //t.coeffs.push_back(12);
-    cout << "(" << s << ").proportional(" << t << ") = " << s.proportional(t) 
-            << endl;
-    cout << "(" << s*r << ").proportional(" << t*r << "): " << 
-            (s*r).proportional(t*r) << endl;
-    (*s.coeffs)[0] = 1;
-    s.coeffs -> push_back(1);
-    (*t.coeffs)[0] = -1;
-    t.coeffs -> push_back(-1);
-    cout << "s: " << s << " t: " << t << " s.proportional(t): " 
-        << s.proportional(t) << endl;
+    testing_total += not (p.proportional(q) == mpq_class(-6, 9));
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    s.coeffs -> pop_back();
-    (*s.coeffs)[0] = -3;
-    t.coeffs -> pop_back();    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << endl;
+    cout << endl << "Testing ==:" << endl;
+    cout << "Should all be true:" << endl;
+    cout << "p_0 == 0: " << (p_0 == 0) << endl;
+    testing_total += not (p_0 == 0);
+    cout << "p_1 == 1: " << (p_1 == 1) << endl;
+    testing_total += not (p_1 == 1);
+    cout << "p_1 == mpz_class(1): " << (p_1 == mpz_class(1)) << endl;
+    testing_total += not (p_1 == mpz_class(1));
+    cout << "0 == p_0: " << (0 == p_0) << endl;
+    testing_total += not (0 == p_0);
+    cout << "1 == p_1: " << (1 == p_1) << endl;
+    testing_total += not (1 == p_1);
+    cout << "mpz_class(1) == p_1: " << (mpz_class(1) == p_1) << endl;
+    testing_total += not (mpz_class(1) == p_1);
+    p.coeffs -> clear();
+    p.coeffs -> push_back(1);
+    p.coeffs -> push_back(1);
+    cout << "p: " << p << ", p_2 == p: " << (p_2 == p) << endl;
+    testing_total += not (p_2 == p);
+    cout << "Should all be false:" << endl;
+    cout << "p_1 == 0: " << (p_1 == 0) << endl;
+    testing_total += (p_1 == 0);
+    cout << "0 == p_1: " << (0 == p_1) << endl;
+    testing_total += (0 == p_1);
+    cout << "p_2 == p_3: " << (p_2 == p_3) << endl;
+    testing_total += (p_2 == p_3);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    (*t.coeffs)[0] = 5;
-    cout << endl << "Testing ==" << endl;
-    cout << "p == p: " << (p == p) << endl;
-    cout << "p == q: " << (p == q) << endl;
-    cout << "q == q: " << (q == q) << endl;
-    cout << "p == Polynomial(): " << (p == Polynomial()) << endl;
-    mpz_class n = mpz_class(5);
-    cout << "t == mpz_class(5): " << (t == n) << endl;
-    cout << "mpz_class(5) == t: " << (n == t) << endl;
-    // Checking if bare integer gets automatically promoted to mpz_class
-    cout << "t == 5: " << (t == 5) << endl;
-    cout << "5 == t: " << (5 == t) << endl;
-    // Yes it does.  Sweet, less boilerplate.
+    cout << endl << "Testing !=:" << endl;
+    cout << "Should all be false:" << endl;
+    cout << "p_0 != 0: " << (p_0 != 0) << endl;
+    testing_total += (p_0 != 0);
+    cout << "p_1 != 1: " << (p_1 != 1) << endl;
+    testing_total += (p_1 != 1);
+    cout << "p_1 != mpz_class(1): " << (p_1 != mpz_class(1)) << endl;
+    testing_total += (p_1 != mpz_class(1));
+    cout << "0 != p_0: " << (0 != p_0) << endl;
+    testing_total += (0 != p_0);
+    cout << "1 != p_1: " << (1 != p_1) << endl;
+    testing_total += (1 != p_1);
+    cout << "mpz_class(1) != p_1: " << (mpz_class(1) != p_1) << endl;
+    testing_total += (mpz_class(1) != p_1);
+    cout << "p: " << p << ", p_2 != p: " << (p_2 != p) << endl;
+    testing_total += (p_2 != p);
+    cout << "Should all be true:" << endl;
+    cout << "p_1 != 0: " << (p_1 != 0) << endl;
+    testing_total += not (p_1 != 0);
+    cout << "0 != p_1: " << (0 != p_1) << endl;
+    testing_total += not (0 != p_1);
+    cout << "p_2 != p_3: " << (p_2 != p_3) << endl;
+    testing_total += not (p_2 != p_3);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing !=" << endl;
-    cout << "p != p: " << (p != p) << endl;
-    cout << "p != q: " << (p != q) << endl;
-    cout << "q != p: " << (q != p) << endl;
-    cout << "p != 0: " << (p != 0) << endl;
-    cout << "q != 0: " << (q != 0) << endl;   
+    cout << endl << "Testing +:" << endl;
+    cout << "p_0 + 0 = " << p_0 + 0 << endl;
+    testing_total += not (p_0 + 0 == 0);
+    cout << "0 + p_0 = " << 0 + p_0 << endl;
+    testing_total += not (0 + p_0 == 0);
+    cout << "p_0 + p_0 = " << p_0 + p_0 << endl;
+    testing_total += not (p_0 + p_0 == 0);
+    cout << "p_0 + 5 = " << p_0 + 5 << endl;
+    testing_total += not (p_0 + 5 == 5);
+    cout << "5 + p_0 = " << 5 + p_0 << endl;
+    testing_total += not (5 + p_0 == 5);
+    cout << "p_0 + p_1 = " << p_0 + p_1 << endl;
+    testing_total += not (p_0 + p_1 == 1);
+    cout << "p_0 + p_5 = " << p_0 + p_5 << endl;
+    testing_total += not (p_0 + p_5 == p_5);
+    cout << "p_2 + p_3 = " << p_2 + p_3 << endl;
+    testing_total += not (p_2 + p_3 == 0);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    (*s.coeffs)[0] = 1;
-    s.coeffs -> push_back(1);
-    (*t.coeffs)[0] = -1;
-    t.coeffs -> push_back(-1);
-    cout << endl << "Testing + with mpz_class" << endl;
-    cout << "p: " << p << " p+5: " << p+5 << endl;
-    cout << "q: " << q << " q+5: " << q+5 << endl;
-    cout << "r: " << r << " r+5: " << r+5 << endl;
-    cout << "s: " << s << " s+5: " << s+5 << endl;
-    cout << "t: " << t << " t+5: " << t+5 << endl;
+    cout << endl << "Testing -:" << endl;
+    cout << "p_0 - 0 = " << p_0 - 0 << endl;
+    testing_total += not (p_0 - 0 == 0);
+    cout << "0 - p_0 = " << 0 - p_0 << endl;
+    testing_total += not (0 - p_0 == 0);
+    cout << "p_0 - p_0 = " << p_0 - p_0 << endl;
+    testing_total += not (p_0 - p_0 == 0);
+    cout << "p_0 - 5 = " << p_0 - 5 << endl;
+    testing_total += not (p_0 - 5 == -5);
+    cout << "5 - p_0 = " << 5 - p_0 << endl;
+    testing_total += not (5 - p_0 == 5);
+    cout << "p_0 - p_1 = " << p_0 - p_1 << endl;
+    testing_total += not (p_0 - p_1 == -1);
+    cout << "p_0 - p_5 = " << p_0 - p_5 << endl;
+    p.coeffs -> clear();
+    for (int i=0; i<5; i++) {p.coeffs -> push_back(0);}
+    p.coeffs -> push_back(-1);
+    testing_total += not (p_0 - p_5 == p);
+    cout << "p_2 - p_3 = " << p_2 - p_3 << endl;
+    p.coeffs -> clear();
+    p.coeffs -> push_back(2);
+    p.coeffs -> push_back(2);
+    testing_total += not (p_2 - p_3 == p);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
+    
+    cout << endl << "Testing *:" << endl;
+    cout << "p_0 * 5 = " << p_0 * 5 << endl;
+    testing_total += not (p_0 * 5 == 0);
+    cout << "5 * p_0 = " << 5 * p_0 << endl;
+    testing_total += not (5 * p_0 == 0);
+    cout << "p_1 * 5 = " << p_1 * 5 << endl;
+    testing_total += not (p_1 * 5 == 5);
+    cout << "5 * p_1 = " << 5 * p_1 << endl;
+    testing_total += not (5 * p_1 == 5);
+    p.coeffs -> clear();
+    p.coeffs -> push_back(5);
+    p.coeffs -> push_back(5);
+    cout << "p_2 * 5 = " << p_2 * 5 << endl;
+    testing_total += not (p_2 * 5 == p);
+    cout << "5 * p_2 = " << 5 * p_2 << endl;
+    testing_total += not (5 * p_2 == p);
+    p.coeffs -> clear();
+    p.coeffs -> push_back(36);
+    p.coeffs -> push_back(-60);
+    p.coeffs -> push_back(73);
+    p.coeffs -> push_back(-76);
+    p.coeffs -> push_back(70);
+    p.coeffs -> push_back(-56);
+    p.coeffs -> push_back(35);
+    p.coeffs -> push_back(-20);
+    p.coeffs -> push_back(10);
+    p.coeffs -> push_back(-4);
+    p.coeffs -> push_back(1);
+    cout << "p_4 * p_4 = " << p_4 * p_4 << endl;
+    testing_total += not (p_4 * p_4 == p);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    cout << endl << "Testing - with mpz_class" << endl;
-    cout << "p: " << p << " p-5: " << p-5 << endl;
-    cout << "q: " << q << " q-5: " << q-5 << endl;
-    cout << "r: " << r << " r-5: " << r-5 << endl;
-    cout << "s: " << s << " s-5: " << s-5 << endl;
-    cout << "t: " << t << " t-5: " << t-5 << endl;
-
-
-    cout << endl << "Testing * with integers" << endl;
-    cout << "p: " << p << " p*5: " << p*5 << endl;
-    cout << "q: " << q << " q*5: " << q*5 << endl;
-    cout << "r: " << r << " r*5: " << r*5 << endl;
-    cout << "s: " << s << " s*5: " << s*5 << endl;
-    cout << "t: " << t << " t*5: " << t*5 << endl;
-
-    cout << endl << "Testing / with integers and Polynomials" << endl;
-    cout << "p: " << p << " (p*4)/2: " << (p*4)/2 << " | " <<  
-            (p*4)/Polynomial(2) << endl;
-    cout << "q: " << q << " (q*4)/2: " << (q*4)/2 << " | " << 
-            (q*4)/Polynomial(2) << endl;
-    cout << "r: " << r << " (r*4)/2: " << (r*4)/2 << " | " << 
-            (r*4)/Polynomial(2) << endl;
-    cout << "s: " << s << " (s*4)/2: " << (s*4)/2 << " | " << 
-            (s*4)/Polynomial(2) << endl;
-    cout << "t: " << t << " (t*4)/2: " << (t*4)/2 << " | " << 
-            (t*4)/Polynomial(2) << endl;
+    cout << endl << "Testing /:" << endl;
+    p.coeffs -> clear();
+    p.coeffs -> push_back(126);
+    p.coeffs -> push_back(-234);
+    p.coeffs -> push_back(0);
+    p.coeffs -> push_back(81);
+    q.coeffs -> clear();
+    q.coeffs -> push_back(14);
+    q.coeffs -> push_back(-26);
+    q.coeffs -> push_back(0);
+    q.coeffs -> push_back(9);
+    cout << "p: " << p << ", p/9: " << p/9 << endl;
+    testing_total += not (p/9 == q);
     cout << "Polynomial(111)/3: " << Polynomial(111)/3 << endl;
+    testing_total += not (Polynomial(111)/3 == 37);
     cout << "111/Polynomial(3): " << 111/Polynomial(3) << endl;
+    testing_total += not (111/Polynomial(3) == 37);
     // If den does not divide num, just return 0.
     cout << "Polynomial(101)/3: " << Polynomial(101)/3 << endl;
+    testing_total += not (Polynomial(101)/3 == 0);
     cout << "101/Polynomial(3): " << 101/Polynomial(3) << endl;
+    testing_total += not (101/Polynomial(3) == 0);
     // This should crash because division by zero
     // cout << "1/Polynomial(0): " << 1/Polynomial(0) << endl;
     // cout << "Polynomial(1)/0: " << Polynomial(1)/0 << endl;
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
     cout << endl <<  "Testing destructor" << endl;
     // These loops took 20-25 seconds to run on the desktop and did not 
     //  show any increse in memory usage.  That time is without -Ofast and
     //  -ffast-math.  Those cut the time by ~3x.
-    // Polynomial * q_ptr = new Polynomial({5,4,3,2,1});
-    // for (int i=0; i<1e+8; i++) {
-    //     delete q_ptr;
-    //     q_ptr = new Polynomial({5,4,3,2,1});
-    // }
+    Polynomial * q_ptr = new Polynomial({5,4,3,2,1});
+    for (int i=0; i<1e+8; i++) {
+        delete q_ptr;
+        q_ptr = new Polynomial({5,4,3,2,1});
+    }
+    cout << "." << flush;
     Polynomial * p_ptr;
-    // for (int i=0; i<4e+7; i++) {
-    //     p_ptr = &(q + q);
-    //     delete p_ptr;
-    // }
-    // for (int i=0; i<4e+7; i++) {
-    //     p_ptr = &(q - r);
-    //     delete p_ptr;
-    // }
-    // for (int i=0; i<1.5e+7; i++) {
-    //     p_ptr = &(q * r);
-    //     delete p_ptr;
-    // }
-    // Polynomial num = Polynomial({111, 123, 57, 78, 234, 252});
-    // for (int i=0; i<2e+7; i++) {
-    //     p_ptr = &(num / 3);
-    //     delete p_ptr;
-    // }
-    // for (int i=0; i<5e+7; i++) {
-    //     p_ptr = new Polynomial({5, 4, 3, 2, 1});
-    //     p_ptr -> eval(0);
-    //     delete p_ptr;
-    // }
+    for (int i=0; i<4e+7; i++) {
+        p_ptr = &(p_2 + p_2);
+        delete p_ptr;
+    }
+    cout << "." << flush;
+    for (int i=0; i<4e+7; i++) {
+        p_ptr = &(p_2 - p_3);
+        delete p_ptr;
+    }
+    cout << "." << flush;
+    for (int i=0; i<1.5e+7; i++) {
+        p_ptr = &(p_2 * p_2);
+        delete p_ptr;
+    }
+    cout << "." << flush;
+    Polynomial num = Polynomial({111, 123, 57, 78, 234, 252});
+    for (int i=0; i<2e+7; i++) {
+        p_ptr = &(num / 3);
+        delete p_ptr;
+    }
+    cout << "." << flush;
+    for (int i=0; i<5e+7; i++) {
+        p_ptr = new Polynomial({5, 4, 3, 2, 1});
+        p_ptr -> eval(0);
+        delete p_ptr;
+    }
+    cout << "." << flush;
     // Same double dealloc problem with *p_ptr = q.der();
-    // for (int i=0; i<4e+7; i++) {
-    //     p_ptr = &(q.der());
-    //     delete p_ptr;
-    // }
-    // mpz_class * g = new mpz_class();
-    // p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
-    // for (int i=0; i<1.5e+8; i++) {
-    //     g = &(p_ptr -> gcd());
-    //     delete g;
-    // }
-    // Polynomial * q_ptr;
-    // mpq_class * prop;
-    // for (int i=0; i<1.5e+7; i++) {
-    //     p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
-    //     q_ptr = new Polynomial({37, 41, 19, 26, 78, 84});
-    //     prop = &(p_ptr -> proportional(*q_ptr));
-    //     delete p_ptr;
-    //     delete q_ptr;
-    //     delete prop;
-    // }
+    for (int i=0; i<4e+7; i++) {
+        p_ptr = &(p_5.der());
+        delete p_ptr;
+    }
+    cout << "." << flush;
+    mpz_class * g = new mpz_class();
+    p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
+    for (int i=0; i<1.5e+8; i++) {
+        g = &(p_ptr -> gcd());
+        delete g;
+    }
+    cout << "." << flush;
+    mpq_class * prop;
+    for (int i=0; i<1.5e+7; i++) {
+        p_ptr = new Polynomial({111, 123, 57, 78, 234, 252});
+        q_ptr = new Polynomial({37, 41, 19, 26, 78, 84});
+        prop = &(p_ptr -> proportional(*q_ptr));
+        delete p_ptr;
+        delete q_ptr;
+        delete prop;
+    }
+    cout << "." << flush;
+    if (testing_total == 0) {cout << endl << "ALL TESTS PASS!" << endl;}
+    else {cout << testing_total << " tests failed." << endl; }
 }
