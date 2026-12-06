@@ -563,6 +563,8 @@ int main() {
     cout << "pp_32 = " << pp_32 << endl;
     PolyPair pp_33 = PolyPair(p_3, p_3);
     cout << "pp_33 = " << pp_33 << endl;
+    PolyPair pp_34 = PolyPair(p_3, p_4);
+    cout << "pp_34 = " << pp_34 << endl;
     PolyPair pp_35 = PolyPair(p_3, p_5);
     cout << "pp_35 = " << pp_35 << endl;
     PolyPair pp_41 = PolyPair(p_4, p_1);
@@ -776,122 +778,228 @@ int main() {
     if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
         << endl;}
 
-    // cout << endl << "Testing .common_factor():" << endl;
-    // cout << "Should all be true:" << endl;
-    // cout << pp_00 << ".common_factor(" << pp_00 << "): " << 
-    //         pp_00.common_factor(pp_00) << endl;
-    // cout << pp_00 << ".common_factor(" << p_1 << "): " << 
-    //         pp_00.common_factor(p_1) << endl;
-    // cout << pp_00 << ".common_factor(" << 5 << "): " << 
-    //         pp_00.common_factor(5) << endl;
-    // cout << pp_11 << ".common_factor(" << pp_00 << "): " << 
-    //         pp_11.common_factor(pp_00) << endl;
-    // cout << pp_11 << ".common_factor(" << pp_11 << "): " << 
-    //         pp_11.common_factor(pp_11) << endl;
-    // cout << pp_11 << ".common_factor(" << 37*p_1 << "): " << 
-    //         pp_11.common_factor(37*p_1) << endl;
-    // cout << pp_11 << ".common_factor(" << 5 << "): " << 
-    //         pp_11.common_factor(5) << endl;
-    // cout << pp_12 << ".common_factor(" << pp_13 << "): " << 
-    //         pp_12.common_factor(pp_13) << endl;
-    // cout << pp_12 << ".common_factor(" << 37*p_1 << "): " << 
-    //         pp_12.common_factor(37*p_1) << endl;
-    // cout << pp_12 << ".common_factor(" << 5 << "): " << 
-    //         pp_12.common_factor(5) << endl;
-    // cout << pp_21 << ".common_factor(" << pp_31 << "): " << 
-    //         pp_21.common_factor(pp_31) << endl;
-    // cout << pp_21 << ".common_factor(" << 37*p_1 << "): " << 
-    //         pp_21.common_factor(37*p_1) << endl;
-    // cout << pp_21 << ".common_factor(" << 5 << "): " << 
-    //         pp_21.common_factor(5) << endl;
-    // cout << pp_42 << ".common_factor(" << pp_52 << "): " << 
-    //         pp_42.common_factor(pp_52) << endl;
-    // cout << pp_42 << ".common_factor(" << pp_53 << "): " << 
-    //         pp_42.common_factor(pp_53) << endl;
-    // cout << pp_22 << ".common_factor(" << pp_22 << "): " << 
-    //         pp_22.common_factor(pp_22) << endl;
-    // cout << pp_22 << ".common_factor(" << pp_23 << "): " << 
-    //         pp_22.common_factor(pp_23) << endl;
-    // cout << pp_22 << ".common_factor(" << pp_32 << "): " << 
-    //         pp_22.common_factor(pp_32) << endl;
-    // cout << pp_22 << ".common_factor(" << pp_33 << "): " << 
-    //         pp_22.common_factor(pp_33) << endl;
-    // cout << pp_44 << ".common_factor(" << pp_45 << "): " << 
-    //         pp_44.common_factor(pp_45) << endl;
-    // cout << pp_55 << ".common_factor(" << pp_45 << "): " << 
-    //         pp_55.common_factor(pp_45) << endl;
-    // cout << "Should all be false:" << endl;
-    // cout << pp_25 << ".common_factor(" << pp_53 << "): " << 
-    //         pp_25.common_factor(pp_53) << endl;
-    // cout << pp_24 << ".common_factor(" << pp_42 << "): " << 
-    //         pp_24.common_factor(pp_42) << endl;
-    // cout << pp_35 << ".common_factor(" << pp_53 << "): " << 
-    //         pp_35.common_factor(pp_53) << endl;
-    // cout << pp_45 << ".common_factor(" << pp_54 << "): " << 
-    //         pp_45.common_factor(pp_54) << endl;
-    // cout << pp_54 << ".common_factor(" << pp_35 << "): " << 
-    //         pp_54.common_factor(pp_35) << endl;
-    // cout << pp_55 << ".common_factor(" << pp_43 << "): " << 
-    //         pp_55.common_factor(pp_43) << endl;
+    cout << endl << "Testing .common_factor():" << endl;
+    cout << "Should all be true:" << endl;
+    cout << pp_00 << ".common_factor(" << pp_00 << "): " << 
+            pp_00.common_factor(pp_00) << endl;
+    testing_total += not (pp_00.common_factor(pp_00)); 
+    cout << pp_00 << ".common_factor(" << p_1 << "): " << 
+            pp_00.common_factor(p_1) << endl;
+    testing_total += not (pp_00.common_factor(p_1)); 
+    cout << pp_00 << ".common_factor(" << 5 << "): " << 
+            pp_00.common_factor(5) << endl;
+    testing_total += not (pp_00.common_factor(5)); 
+    cout << pp_11 << ".common_factor(" << pp_00 << "): " << 
+            pp_11.common_factor(pp_00) << endl;
+    testing_total += not (pp_11.common_factor(pp_00)); 
+    cout << pp_11 << ".common_factor(" << pp_11 << "): " << 
+            pp_11.common_factor(pp_11) << endl;
+    testing_total += not (pp_11.common_factor(pp_11)); 
+    cout << pp_11 << ".common_factor(" << 37*p_1 << "): " << 
+            pp_11.common_factor(37*p_1) << endl;
+    testing_total += not (pp_11.common_factor(37*p_1)); 
+    cout << pp_11 << ".common_factor(" << 5 << "): " << 
+            pp_11.common_factor(5) << endl;
+    testing_total += not (pp_11.common_factor(5)); 
+    cout << pp_12 << ".common_factor(" << pp_13 << "): " << 
+            pp_12.common_factor(pp_13) << endl;
+    testing_total += not (pp_12.common_factor(pp_13)); 
+    cout << pp_12 << ".common_factor(" << 37*p_1 << "): " << 
+            pp_12.common_factor(37*p_1) << endl;
+    testing_total += not (pp_12.common_factor(37*p_1)); 
+    cout << pp_12 << ".common_factor(" << 5 << "): " << 
+            pp_12.common_factor(5) << endl;
+    testing_total += not (pp_12.common_factor(5)); 
+    cout << pp_21 << ".common_factor(" << pp_31 << "): " << 
+            pp_21.common_factor(pp_31) << endl;
+    testing_total += not (pp_21.common_factor(pp_31)); 
+    cout << pp_21 << ".common_factor(" << 37*p_1 << "): " << 
+            pp_21.common_factor(37*p_1) << endl;
+    testing_total += not (pp_21.common_factor(37*p_1)); 
+    cout << pp_21 << ".common_factor(" << 5 << "): " << 
+            pp_21.common_factor(5) << endl;
+    testing_total += not (pp_21.common_factor(5));
+    cout << pp_41 << ".common_factor(" << 5*p_4 << "): " <<
+        pp_41.common_factor(5*p_4) << endl;
+    testing_total += not (pp_41.common_factor(5*p_4));
+    cout << pp_42 << ".common_factor(" << pp_52 << "): " << 
+            pp_42.common_factor(pp_52) << endl;
+    testing_total += not (pp_42.common_factor(pp_52)); 
+    cout << pp_42 << ".common_factor(" << pp_53 << "): " << 
+            pp_42.common_factor(pp_53) << endl;
+    testing_total += not (pp_42.common_factor(pp_53)); 
+    cout << pp_22 << ".common_factor(" << pp_22 << "): " << 
+            pp_22.common_factor(pp_22) << endl;
+    testing_total += not (pp_22.common_factor(pp_22)); 
+    cout << pp_22 << ".common_factor(" << pp_23 << "): " << 
+            pp_22.common_factor(pp_23) << endl;
+    testing_total += not (pp_22.common_factor(pp_23)); 
+    cout << pp_22 << ".common_factor(" << pp_32 << "): " << 
+            pp_22.common_factor(pp_32) << endl;
+    testing_total += not (pp_22.common_factor(pp_32)); 
+    cout << pp_22 << ".common_factor(" << pp_33 << "): " << 
+            pp_22.common_factor(pp_33) << endl;
+    testing_total += not (pp_22.common_factor(pp_33)); 
+    cout << pp_44 << ".common_factor(" << pp_45 << "): " << 
+            pp_44.common_factor(pp_45) << endl;
+    testing_total += not (pp_44.common_factor(pp_45)); 
+    cout << pp_55 << ".common_factor(" << pp_45 << "): " << 
+            pp_55.common_factor(pp_45) << endl;
+    testing_total += not (pp_55.common_factor(pp_45)); 
+    cout << "Should all be false:" << endl;
+    cout << pp_25 << ".common_factor(" << pp_53 << "): " << 
+            pp_25.common_factor(pp_53) << endl;
+    testing_total += (pp_25.common_factor(pp_53)); 
+    cout << pp_24 << ".common_factor(" << pp_42 << "): " << 
+            pp_24.common_factor(pp_42) << endl;
+    testing_total += (pp_24.common_factor(pp_42)); 
+    cout << pp_35 << ".common_factor(" << pp_53 << "): " << 
+            pp_35.common_factor(pp_53) << endl;
+    testing_total += (pp_35.common_factor(pp_53)); 
+    cout << pp_45 << ".common_factor(" << pp_54 << "): " << 
+            pp_45.common_factor(pp_54) << endl;
+    testing_total += (pp_45.common_factor(pp_54)); 
+    cout << pp_54 << ".common_factor(" << pp_35 << "): " << 
+            pp_54.common_factor(pp_35) << endl;
+    testing_total += (pp_54.common_factor(pp_35)); 
+    cout << pp_55 << ".common_factor(" << pp_43 << "): " << 
+            pp_55.common_factor(pp_43) << endl;
+    testing_total += (pp_55.common_factor(pp_43));
+    cout << pp_33 << ".common_factor(" << p_5 << "): " <<
+        pp_33.common_factor(p_5) << endl;
+    testing_total += (pp_33.common_factor(p_5));
+    cout << pp_33 << ".common_factor(" << 5 << "): " <<
+        pp_33.common_factor(5) << endl;
+    testing_total += (pp_33.common_factor(5));
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
 
-    // cout << endl << "Testing +" << endl;
-    // cout << pp_00 << " + 5: " << pp_00 + 5 << endl;
-    // cout << pp_21 << " + 5: " << pp_21 + 5 << endl;
-    // cout << pp_31 << " + 5: " << pp_31 + 5 << endl;
-    // cout << pp_41 << " + 5: " << pp_41 + 5 << endl;
-    // cout << pp_51 << " + 5: " << pp_51 + 5 << endl;
-    // cout << PolyPair(p_2, 5) << " + 3: " << (PolyPair(p_2, 5) + 3) << endl;
-    // cout << PolyPair(p_3, 5) << " + 3: " << (PolyPair(p_3, 5) + 3) << endl;
-    // cout << PolyPair(p_4, 5) << " + 3: " << (PolyPair(p_4, 5) + 3) << endl;
-    // cout << PolyPair(p_5, 5) << " + 3: " << (PolyPair(p_5, 5) + 3) << endl;
-    // cout << "5 + " << pp_21 << ": " << 5 + pp_21 << endl;
-    // cout << "5 + " << pp_31 << ": " << 5 + pp_31 << endl;
-    // cout << "5 + " << pp_41 << ": " << 5 + pp_41 << endl;
-    // cout << "5 + " << pp_51 << ": " << 5 + pp_51 << endl;
-    // cout << "3 + " << PolyPair(p_2, 5) << ": " << (3 + PolyPair(p_2, 5)) 
-    //         << endl;
-    // cout << "3 + " << PolyPair(p_3, 5) << ": " << (3 + PolyPair(p_3, 5)) 
-    //         << endl;
-    // cout << "3 + " << PolyPair(p_4, 5) << ": " << (3 + PolyPair(p_4, 5)) 
-    //         << endl;
-    // cout << "3 + " << PolyPair(p_5, 5) << ": " << (3 + PolyPair(p_5, 5)) 
-    //         << endl;
-    // cout << pp_00 << " + " << p_1 << ": " << pp_00 + p_1 << endl;
-    // cout << pp_00 << " + " << p_2 << ": " << pp_00 + p_2 << endl;
-    // cout << pp_00 << " + " << p_3 << ": " << pp_00 + p_3 << endl;
-    // cout << pp_00 << " + " << p_4 << ": " << pp_00 + p_4 << endl;
-    // cout << pp_00 << " + " << p_5 << ": " << pp_00 + p_5 << endl;
-    // cout << pp_21 << " + " << p_1 << ": " << pp_21 + p_1 << endl;
-    // cout << pp_21 << " + " << p_2 << ": " << pp_21 + p_2 << endl;
-    // cout << pp_21 << " + " << p_3 << ": " << pp_21 + p_3 << endl;
-    // cout << pp_21 << " + " << p_4 << ": " << pp_21 + p_4 << endl;
-    // cout << pp_21 << " + " << p_5 << ": " << pp_21 + p_5 << endl;
-    // cout << PolyPair(p_2, 5) << " + " << PolyPair(p_2, 3) << ": " 
-    //         << (PolyPair(p_2, 5) + PolyPair(p_2, 3)) << endl;
-    // cout << PolyPair(p_2, 5) << " + " << PolyPair(p_3, 3) << ": " << 
-    //         (PolyPair(p_2, 5) + PolyPair(p_3, 3)) << endl;
-    // cout << PolyPair(p_2, 5) << " + " << PolyPair(p_4, 3) << ": " << 
-    //         (PolyPair(p_2, 5) + PolyPair(p_4, 3)) << endl;
-    // cout << PolyPair(p_2, 5) << " + " << PolyPair(p_5, 3) << ": " << 
-    //         (PolyPair(p_2, 5) + PolyPair(p_5, 3)) << endl;
-    // cout << PolyPair(5, p_2) << " + " << PolyPair(3, p_2) << ": " << 
-    //         (PolyPair(5, p_2) + PolyPair(3, p_2)) << endl;
-    // cout << PolyPair(5, p_2) << " + " << PolyPair(3, p_3) << ": " << 
-    //         (PolyPair(5, p_2) + PolyPair(3, p_3)) << endl;
-    // cout << PolyPair(5, p_2) << " + " << PolyPair(3, p_4) << ": " << 
-    //         (PolyPair(5, p_2) + PolyPair(3, p_4)) << endl;
-    // cout << PolyPair(5, p_2) << " + " << PolyPair(3, p_5) << ": " << 
-    //         (PolyPair(5, p_2) + PolyPair(3, p_5)) << endl;
-    // cout << PolyPair(p_2, 5) << " + " << PolyPair(p_3, 5) << ": " <<
-    //         (PolyPair(p_2, 5) + PolyPair(p_3, 5)) << endl;
-    // cout << PolyPair(5, p_2) << " + " << PolyPair(5, p_3) << ": " <<
-    //         (PolyPair(5, p_2) + PolyPair(5, p_3)) << endl;
-    // cout << PolyPair(5*p_2, p_5) << " + " << PolyPair(3*p_3, p_4) << ": " << 
-    //         PolyPair(5*p_2, p_5) + 
-    //         PolyPair(3*p_3, p_4) << endl;
-    // cout << PolyPair(p_5, 5*p_2) << " + " << PolyPair(p_4, 3*p_3) << ": " << 
-    //         PolyPair(p_5, 5*p_2) + 
-    //         PolyPair(p_4, 3*p_3) << endl;
+    cout << endl << "Testing .eval()" << endl;
+    cout << pp_00 << ".eval(0): " << pp_00.eval(0) << endl;
+    testing_total += not (pp_00.eval(0) == 0);
+    cout << pp_11 << ".eval(0): " << pp_11.eval(0) << endl;
+    testing_total += not (pp_11.eval(0) == 1);
+    cout << pp_22 << ".eval(0): " << pp_22.eval(0) << endl;
+    testing_total += not (pp_22.eval(0) == 1);
+    cout << pp_23 << ".eval(0): " << pp_23.eval(0) << endl;
+    testing_total += not (pp_23.eval(0) == -1);
+    cout << pp_32 << ".eval(0): " << pp_32.eval(0) << endl;
+    testing_total += not (pp_32.eval(0) == -1);
+    cout << pp_42 << ".eval(0): " << pp_42.eval(0) << endl;
+    testing_total += not (pp_42.eval(0) == -6);
+    cout << pp_24 << ".eval(0): " << pp_24.eval(0) << endl;
+    testing_total += not (pp_24.eval(0) == -6);
+    cout << pp_52 << ".eval(0): " << pp_52.eval(0) << endl;
+    testing_total += not (pp_52.eval(0) == 0);
+    cout << pp_25 << ".eval(0): " << pp_25.eval(0) << endl;
+    testing_total += not (pp_25.eval(0) == 0);
+    cout << pp_45 << ".eval(0): " << pp_45.eval(0) << endl;
+    testing_total += not (pp_45.eval(0) == 0);
+    cout << pp_54 << ".eval(0): " << pp_54.eval(0) << endl;
+    testing_total += not (pp_54.eval(0) == 0);
+    // Will crash:
+    // cout << pp_33.eval(1);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;}
+
+    cout << endl << "Testing +" << endl;
+    cout << pp_00 << " + 5: " << pp_00 + 5 << endl;
+    testing_total += not (pp_00 + 5 == 5);
+    cout << pp_11 << " + (-1): " << pp_11 + (-1) << endl;
+    testing_total += not (pp_11 + (-1) == 0);
+    cout << pp_21 << " + 5: " << pp_21 + 5 << endl;
+    testing_total += not (pp_21 + 5 == Polynomial({6, 1}));
+    cout << pp_31 << " + 5: " << pp_31 + 5 << endl;
+    testing_total += not (pp_31 + 5 == Polynomial({4, -1}));
+    cout << pp_41 << " + 5: " << pp_41 + 5 << endl;
+    testing_total += not (pp_41 + 5 == Polynomial({-1, 5, -4, 3, -2, 1}));
+    cout << pp_51 << " + 5: " << pp_51 + 5 << endl;
+    testing_total += not (pp_51 + 5 == Polynomial({5, 0, 0, 0, 0, 1}));
+    cout << PolyPair(p_2, 5) << " + 3: " << (PolyPair(p_2, 5) + 3) << endl;
+    testing_total += not (PolyPair(p_2, 5) + 3 == Polynomial({8, 5}));
+    cout << PolyPair(p_3, 5) << " + 3: " << (PolyPair(p_3, 5) + 3) << endl;
+    testing_total += not (PolyPair(p_3, 5) + 3 == Polynomial({-2, -5}));
+    cout << PolyPair(p_4, 5) << " + 3: " << (PolyPair(p_4, 5) + 3) << endl;
+    testing_total += not (PolyPair(p_4, 5) + 3 == Polynomial({-27, 25, -20,
+        15, -10, 5}));
+    cout << PolyPair(p_5, 5) << " + 3: " << (PolyPair(p_5, 5) + 3) << endl;
+    testing_total += not (PolyPair(p_5, 5) + 3 == Polynomial({3, 0, 0, 0, 0, 
+        5}));
+    cout << "5 + " << pp_00 << ": " << 5 + pp_00 << endl;
+    testing_total += not (5 + pp_00 == 5);
+    cout << "(-1) + " << pp_11 << ": " << (-1) + pp_11 << endl;
+    testing_total += not ((-1) + pp_11 == 0);
+    cout << "5 + " << pp_21 << ": " << 5 + pp_21 << endl;
+    testing_total += not (5 + pp_21 == Polynomial({6, 1}));
+    cout << "5 + " << pp_31 << ": " << 5 + pp_31 << endl;
+    testing_total += not (5 + pp_31 == Polynomial({4, -1}));
+    cout << "5 + " << pp_41 << ": " << 5 + pp_41 << endl;
+    testing_total += not (5 + pp_41 == Polynomial({-1, 5, -4, 3, -2, 1}));
+    cout << "5 + " << pp_51 << ": " << 5 + pp_51 << endl;
+    testing_total += not (5 + pp_51 == Polynomial({5, 0, 0, 0, 0, 1}));
+    cout << "3 + " << PolyPair(p_2, 5) << ": " << (3 + PolyPair(p_2, 5)) 
+        << endl;
+    testing_total += not (3 + PolyPair(p_2, 5) == Polynomial({8, 5}));
+    cout << "3 + " << PolyPair(p_3, 5) << ": " << (3 + PolyPair(p_3, 5)) 
+        << endl;
+    testing_total += not (3 + PolyPair(p_3, 5) == Polynomial({-2, -5}));
+    cout << "3 + " << PolyPair(p_4, 5) << ": " << (3 + PolyPair(p_4, 5))
+         << endl;
+    testing_total += not (3 + PolyPair(p_4, 5) == Polynomial({-27, 25, -20,
+        15, -10, 5}));
+    cout << "3 + " << PolyPair(p_5, 5) << ": " << (3 + PolyPair(p_5, 5)) << endl;
+    testing_total += not (3 + PolyPair(p_5, 5) == Polynomial({3, 0, 0, 0, 0, 
+        5}));
+    // All of the next four cause crashes.
+    // cout << pp_33 + 3;
+    // cout << 3 + pp_33;
+    // cout << pp_33 + Polynomial({1, 2});
+    // cout << Polynomial({1, 2}) + pp_33;
+    cout << pp_00 << " + " << p_1 << ": " << pp_00 + p_1 << endl;
+    testing_total += not (pp_00 + p_1 == 1);
+    cout << pp_21 << " + " << p_1 << ": " << pp_21 + p_1 << endl;
+    testing_total += not (pp_21 + p_1 == Polynomial({2, 1}));
+    cout << pp_21 << " + " << p_2 << ": " << pp_21 + p_2 << endl;
+    testing_total += not (pp_21 + p_2 == Polynomial({2, 2}));
+    cout << pp_21 << " + " << p_3 << ": " << pp_21 + p_3 << endl;
+    testing_total += not (pp_21 + p_3 == 0);
+    cout << pp_21 << " + " << p_4 << ": " << pp_21 + p_4 << endl;
+    testing_total += not (pp_21 + p_4 == Polynomial({-5, 6, -4, 3, -2, 1}));
+    cout << pp_21 << " + " << p_5 << ": " << pp_21 + p_5 << endl;
+    testing_total += not (pp_21 + p_5 == Polynomial({1, 1, 0, 0, 0, 1}));
+    cout << p_1 << " + " << pp_00 << ": " << p_1 + pp_00 << endl;
+    testing_total += not (p_1 + pp_00 == 1);
+    cout << p_1 << " + " << pp_21 << ": " << p_1 + pp_21 << endl;
+    testing_total += not (p_1 + pp_21 == Polynomial({2, 1}));
+    cout << p_2 << " + " << pp_21 << ": " << p_2 + pp_21 << endl;
+    testing_total += not (p_2 + pp_21 == Polynomial({2, 2}));
+    cout << p_3 << " + " << pp_21 << ": " << p_3 + pp_21 << endl;
+    testing_total += not (p_3 + pp_21 == 0);
+    cout << p_4 << " + " << pp_21 << ": " << p_4 + pp_21 << endl;
+    testing_total += not (p_4 + pp_21 == Polynomial({-5, 6, -4, 3, -2, 1}));
+    cout << p_5 << " + " << pp_21 << ": " << p_5 + pp_21 << endl;
+    testing_total += not (p_5 + pp_21 == Polynomial({1, 1, 0, 0, 0, 1}));
+    cout << PolyPair(3*p_2, 5) << " + " << PolyPair((-2)*p_2, 3) << ": " 
+        << (PolyPair(3*p_2, 5) + PolyPair((-2)*p_2, 3)) << endl;
+    testing_total += not(PolyPair(3*p_2, 5) + PolyPair((-2)*p_2, 3) ==
+        Polynomial({9, 9}));
+    cout << PolyPair(5, 3*p_2) << " + " << PolyPair(3, (-2)*p_2) << ": " 
+        << (PolyPair(5, 3*p_2) + PolyPair(3, (-2)*p_2)) << endl;
+    testing_total += not(PolyPair(5, 3*p_2) + PolyPair(3, (-2)*p_2) ==
+        PolyPair(1, Polynomial({9, 9})));
+    cout << pp_42 << " + " << PolyPair(Polynomial({0, -5, 4, -3, 2, -1}), p_2)
+         << ": " << (pp_42 + PolyPair(Polynomial({0, -5, 4, -3, 2, -1}), p_2))
+         << endl;
+    testing_total += not (pp_42 + PolyPair(Polynomial({0, -5, 4, -3, 2, -1}), 
+        p_2) == PolyPair(-6, p_2));
+    testing_total += not ((pp_42 + PolyPair(Polynomial({0, -5, 4, -3, 2, -1}), 
+        p_2)).a -> coeffs -> size() == 1);
+    cout << pp_52 << " + " << pp_53 << ": " << pp_52 + pp_53 << endl;
+    testing_total += not(pp_52 + pp_53 == 0);
+    cout << pp_25 << " + " << pp_35 << ": " << pp_25 + pp_35 << endl;
+    testing_total += not(pp_25 + pp_35 == 0);
+    if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
+        << endl;} 
 
     // cout << endl << "Testing -" << endl;
     // cout << pp_00 << " - 5: " << pp_00 - 5 << endl;
@@ -1025,19 +1133,6 @@ int main() {
     // cout << "Should be pp_31 + 10: " << uu << endl;
     // cout << "Should be pp_21 - 10: " << vv << endl;
     // cout << "Should be pp_31 - 10: " << ww << endl;
-
-    // cout << endl << "Testing .eval()" << endl;
-    // cout << pp_00 << ".eval(0): " << pp_00.eval(0) << endl;
-    // cout << pp_11 << ".eval(0): " << pp_11.eval(0) << endl;
-    // cout << pp_22 << ".eval(0): " << pp_22.eval(0) << endl;
-    // cout << pp_23 << ".eval(0): " << pp_23.eval(0) << endl;
-    // cout << pp_32 << ".eval(0): " << pp_32.eval(0) << endl;
-    // cout << pp_42 << ".eval(0): " << pp_42.eval(0) << endl;
-    // cout << pp_24 << ".eval(0): " << pp_24.eval(0) << endl;
-    // cout << pp_52 << ".eval(0): " << pp_52.eval(0) << endl;
-    // cout << pp_25 << ".eval(0): " << pp_25.eval(0) << endl;
-    // cout << pp_45 << ".eval(0): " << pp_45.eval(0) << endl;
-    // cout << pp_54 << ".eval(0): " << pp_54.eval(0) << endl;
 
     cout << endl << "Testing destructor/testing for memory leaks:" << endl;
     PolyPair * pp;
