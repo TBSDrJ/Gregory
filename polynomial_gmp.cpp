@@ -233,6 +233,7 @@ Polynomial& operator* (const Polynomial& p, const mpz_class& n) {
         r_coeffs[i] = n * (*p.coeffs)[i];
     }
     Polynomial * r = new Polynomial(r_coeffs);
+    r -> eliminate_zeros();
     return *r;
 }
 
@@ -509,6 +510,10 @@ int main() {
         << endl;}
     
     cout << endl << "Testing *:" << endl;
+    cout << "p_5 * 0 = " << p_5 * 0 << endl;
+    testing_total += not (p_5 * 0 == 0);
+    cout << "0 * p_5 = " << 0 * p_5 << endl;
+    testing_total += not (0 * p_5 == 0);
     cout << "p_0 * 5 = " << p_0 * 5 << endl;
     testing_total += not (p_0 * 5 == 0);
     cout << "5 * p_0 = " << 5 * p_0 << endl;
