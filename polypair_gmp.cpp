@@ -468,24 +468,27 @@ mpz_class& operator/ (const mpz_class& n, const PolyPair& pp) {
 
 PolyPair& operator/ (const PolyPair& pp, const Polynomial& p) {
     if (p.deg() > 0) {
-        PolyPair * qq = new PolyPair();
-        return *qq;
+        stringstream t;
+        t << "Division by polynomial with deg > 0 not implemented." << endl;
+        throw runtime_error(t.str());
     }
     return pp / ((*(p.coeffs))[0]);
 }
 
 Polynomial& operator/ (const Polynomial& p, const PolyPair& pp) {
     if ((pp.a -> deg() > 0) or (pp.b -> deg() > 0)) {
-        Polynomial * q = new Polynomial();
-        return *q;
+        stringstream t;
+        t << "Division by polynomial with deg > 0 not implemented." << endl;
+        throw runtime_error(t.str());
     }
     return p / ((*(pp.a -> coeffs))[0] * (*(pp.b -> coeffs))[0]);
 }
 
 PolyPair& operator/ (const PolyPair& pp, const PolyPair& qq) {
     if ((qq.a -> deg() > 0) or (qq.b -> deg() > 0)) {
-        PolyPair * rr = new PolyPair();
-        return *rr;
+        stringstream t;
+        t << "Division by polynomial with deg > 0 not implemented." << endl;
+        throw runtime_error(t.str());
     }
     return pp / ((*(qq.a -> coeffs))[0] * (*(qq.b -> coeffs))[0]);
 }

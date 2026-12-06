@@ -41,7 +41,7 @@ class Polynomial {
     friend Polynomial& operator* (const mpz_class& n, const Polynomial& p);
     friend Polynomial& operator* (const Polynomial& p, const Polynomial& q);
     friend Polynomial& operator/ (const Polynomial& p, const mpz_class n);
-    // With Polynomial in denominator, only handles if degree = 0, so just int
+    // Division by any polynomial with deg > 0 will crash, not implemented.
     friend Polynomial& operator/ (const mpz_class& n, const Polynomial& p);
     friend Polynomial& operator/ (const Polynomial& p, const Polynomial& q);
 };

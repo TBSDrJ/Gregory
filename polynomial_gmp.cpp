@@ -1,4 +1,5 @@
 #include<iostream>
+#include<sstream>
 #include<vector>
 #include<stdexcept>
 #include<gmp.h>
@@ -274,8 +275,9 @@ Polynomial& operator/ (const Polynomial& p, const mpz_class n) {
 
 Polynomial& operator/ (const Polynomial& p, const Polynomial& q) {
     if (q.deg() > 0) {
-        Polynomial * r = new Polynomial();
-        return *r;
+        stringstream t;
+        t << "Division by polynomial with deg > 0 not implemented." << endl;
+        throw runtime_error(t.str());
     }
     return p / (*q.coeffs)[0];
 }
@@ -283,7 +285,9 @@ Polynomial& operator/ (const Polynomial& p, const Polynomial& q) {
 Polynomial& operator/ (const mpz_class& n, const Polynomial& p) {
     Polynomial * r = new Polynomial();
     if ((p.deg() > 0) or (n % (*p.coeffs)[0] != 0)) {
-        return *r;
+        stringstream t;
+        t << "Division by polynomial with deg > 0 not implemented." << endl;
+        throw runtime_error(t.str());
     }
     (*r -> coeffs)[0] = n / (*p.coeffs)[0];
     return *r;
@@ -568,9 +572,11 @@ int main() {
     testing_total += not (Polynomial(101)/3 == 0);
     cout << "101/Polynomial(3): " << 101/Polynomial(3) << endl;
     testing_total += not (101/Polynomial(3) == 0);
-    // This should crash because division by zero
+    // The next four should all crash
     // cout << "1/Polynomial(0): " << 1/Polynomial(0) << endl;
     // cout << "Polynomial(1)/0: " << Polynomial(1)/0 << endl;
+    // cout << 1 / p_2 << endl;
+    // cout << p_2 / p_2 << endl;
     if (testing_total > 0) {cout << "!!! Failed Tests: " << testing_total 
         << endl;}
 

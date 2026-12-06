@@ -56,6 +56,7 @@ class PolyPair {
     friend PolyPair& operator/ (const PolyPair& pp, const mpz_class& n);
     friend mpz_class& operator/ (const mpz_class& n, const PolyPair& pp);
     friend PolyPair& operator/ (const PolyPair& pp, const Polynomial& p);
+    // Division by any polynomial with deg > 0 will crash, not implemented.
     friend Polynomial& operator/ (const Polynomial& p, const PolyPair& pp);
     friend PolyPair& operator/ (const PolyPair& pp, const PolyPair& qq);
     friend std::ostream& operator<< (std::ostream& os, const PolyPair& pp);
